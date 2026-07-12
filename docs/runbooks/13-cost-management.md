@@ -72,11 +72,11 @@ aws glue get-table \
 ```bash
 # 현재 수명 주기 규칙 확인
 aws s3api get-bucket-lifecycle-configuration \
-  --bucket rum-pipeline-raw-data
+  --bucket rum-pipeline-data-lake-<account-id>
 
 # 수명 주기 규칙 설정 (예시)
 aws s3api put-bucket-lifecycle-configuration \
-  --bucket rum-pipeline-raw-data \
+  --bucket rum-pipeline-data-lake-<account-id> \
   --lifecycle-configuration '{
     "Rules": [
       {
@@ -141,7 +141,7 @@ aws cloudwatch put-metric-alarm \
 
 ### 롤백
 비용 최적화 설정은 개별 AWS CLI 명령의 역순으로 원복한다.
-S3 수명 주기 삭제: `aws s3api delete-bucket-lifecycle --bucket rum-pipeline-raw-data`
+S3 수명 주기 삭제: `aws s3api delete-bucket-lifecycle --bucket rum-pipeline-data-lake-<account-id>`
 
 <p align="right"><a href="#-english">🇺🇸 English ↓</a></p>
 
@@ -214,11 +214,11 @@ aws glue get-table \
 ```bash
 # Check current lifecycle rules
 aws s3api get-bucket-lifecycle-configuration \
-  --bucket rum-pipeline-raw-data
+  --bucket rum-pipeline-data-lake-<account-id>
 
 # Set lifecycle rules (example)
 aws s3api put-bucket-lifecycle-configuration \
-  --bucket rum-pipeline-raw-data \
+  --bucket rum-pipeline-data-lake-<account-id> \
   --lifecycle-configuration '{
     "Rules": [
       {
@@ -283,6 +283,6 @@ aws cloudwatch put-metric-alarm \
 
 ### Rollback
 Reverse cost optimization settings by running AWS CLI commands in reverse order.
-Delete S3 lifecycle: `aws s3api delete-bucket-lifecycle --bucket rum-pipeline-raw-data`
+Delete S3 lifecycle: `aws s3api delete-bucket-lifecycle --bucket rum-pipeline-data-lake-<account-id>`
 
 <p align="right"><a href="#-한국어">🇰🇷 한국어 ↑</a></p>

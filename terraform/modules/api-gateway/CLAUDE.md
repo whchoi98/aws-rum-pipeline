@@ -27,7 +27,7 @@ HTTP API Gateway와 Ingest Lambda를 관리하여 클라이언트 RUM 이벤트�
 | `firehose_stream_name` / `firehose_stream_arn` | 대상 Firehose 스트림 | - |
 | `lambda_source_dir` | Ingest Lambda 소스 경로 | - |
 | `allowed_origins` | CORS 허용 오리진 | `["*"]` |
-| `enable_auth` | Lambda Authorizer 활성화 여부 | `false` |
+| `enable_auth` | Lambda Authorizer 활성화 여부 (false 시 수집 엔드포인트 무인증 공개 — 주의) | `true` |
 | `authorizer_invoke_arn` | Authorizer Lambda invoke ARN | `null` |
 
 ### Rules
@@ -64,7 +64,7 @@ Manages the HTTP API Gateway and Ingest Lambda to receive client RUM events and 
 | `firehose_stream_name` / `firehose_stream_arn` | Target Firehose stream | - |
 | `lambda_source_dir` | Ingest Lambda source path | - |
 | `allowed_origins` | CORS allowed origins | `["*"]` |
-| `enable_auth` | Enable Lambda Authorizer | `false` |
+| `enable_auth` | Enable Lambda Authorizer (false exposes the ingest endpoint unauthenticated — beware) | `true` |
 | `authorizer_invoke_arn` | Authorizer Lambda invoke ARN | `null` |
 
 ### Rules

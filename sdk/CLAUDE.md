@@ -35,6 +35,9 @@ npm run build      # esbuild 번들
 - esbuild로 빌드 (tsc는 타입 체크만)
 - 모든 이벤트에 app_name 스탬핑 (init의 appName 필수 옵션) — sanitize(`^[a-z0-9-]{1,64}$`) 후 전송
 - device_id는 localStorage에 영속화(스토리지 불가 시 인메모리 폴백), 세션은 sessionStorage 기반 30분 비활동 타임아웃으로 갱신
+- IIFE 번들(`rum-sdk.min.js`)은 esbuild footer로 전역을 클래스로 언랩 — `window.RumSDK.init`이 동작하는 이유이며, footer 제거 시 `window.RumSDK.RumSDK`가 되어 조용히 깨짐
+- 페이지 이탈 시점 이벤트는 `sendBeacon`으로 `/v1/events/beacon?apiKey=` 전송 (beacon은 헤더 설정 불가 → 쿼리스트링 인증 전용 라우트)
+- `page_leave` 이벤트가 visibility 세그먼트당 1회 체류시간(payload.duration_ms)을 기록 — 탭 숨김/라우트 변경 직전 발행, 탭 복귀 시 가드 리셋
 
 <p align="right"><a href="#-english">🇺🇸 English ↓</a></p>
 
@@ -69,5 +72,8 @@ npm run build      # esbuild bundle
 - Build with esbuild (tsc for type checking only)
 - Stamp every event with `app_name` (the `appName` init option is required) — sanitized (`^[a-z0-9-]{1,64}$`) before sending
 - `device_id` persists in localStorage (in-memory fallback if storage is unavailable); session persists in sessionStorage with a 30-minute inactivity timeout that renews on activity
+- The IIFE bundle (`rum-sdk.min.js`) unwraps the global to the class via an esbuild footer — this is why `window.RumSDK.init` works; removing the footer silently breaks it (global becomes `window.RumSDK.RumSDK`)
+- Page-exit events are sent via `sendBeacon` to `/v1/events/beacon?apiKey=` (beacons cannot set headers → dedicated query-string-auth route)
+- The `page_leave` event records dwell time (payload.duration_ms) once per visibility segment — emitted on tab hide / right before route change, guard resets when the tab becomes visible again
 
 <p align="right"><a href="#-한국어">🇰🇷 한국어 ↑</a></p>

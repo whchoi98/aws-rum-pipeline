@@ -46,26 +46,26 @@ aws dynamodb delete-item \
 ```bash
 # S3 버전 관리로 삭제된 객체 복원
 aws s3api list-object-versions \
-  --bucket rum-pipeline-raw-data \
+  --bucket rum-pipeline-data-lake-<account-id> \
   --prefix "year=2026/" \
   --query 'DeleteMarkers[?IsLatest==`true`].Key'
 
 # 개별 객체 복원 (삭제 마커 제거)
 aws s3api delete-object \
-  --bucket rum-pipeline-raw-data \
+  --bucket rum-pipeline-data-lake-<account-id> \
   --key "<object-key>" \
   --version-id "<delete-marker-version-id>"
 
 # 크로스 리전 복제 상태 확인 (설정된 경우)
 aws s3api get-bucket-replication \
-  --bucket rum-pipeline-raw-data
+  --bucket rum-pipeline-data-lake-<account-id>
 ```
 
 #### 3. Firehose 전송 실패 복구
 
 ```bash
 # 에러 버킷 확인
-aws s3 ls s3://rum-pipeline-raw-data/errors/ --recursive | tail -20
+aws s3 ls s3://rum-pipeline-data-lake-<account-id>/errors/ --recursive | tail -20
 
 # Firehose 상태 확인
 aws firehose describe-delivery-stream \
@@ -73,7 +73,7 @@ aws firehose describe-delivery-stream \
   --query 'DeliveryStreamDescription.DeliveryStreamStatus'
 
 # 실패한 레코드 재처리 — 에러 파일을 다시 Firehose로 전송
-aws s3 cp s3://rum-pipeline-raw-data/errors/<error-file> /tmp/error-records.json
+aws s3 cp s3://rum-pipeline-data-lake-<account-id>/errors/<error-file> /tmp/error-records.json
 # 레코드를 파싱하여 Firehose로 재전송
 ```
 
@@ -189,26 +189,26 @@ aws dynamodb delete-item \
 ```bash
 # Restore deleted objects using S3 versioning
 aws s3api list-object-versions \
-  --bucket rum-pipeline-raw-data \
+  --bucket rum-pipeline-data-lake-<account-id> \
   --prefix "year=2026/" \
   --query 'DeleteMarkers[?IsLatest==`true`].Key'
 
 # Restore individual objects (remove delete markers)
 aws s3api delete-object \
-  --bucket rum-pipeline-raw-data \
+  --bucket rum-pipeline-data-lake-<account-id> \
   --key "<object-key>" \
   --version-id "<delete-marker-version-id>"
 
 # Check cross-region replication status (if configured)
 aws s3api get-bucket-replication \
-  --bucket rum-pipeline-raw-data
+  --bucket rum-pipeline-data-lake-<account-id>
 ```
 
 #### 3. Firehose Delivery Failure Recovery
 
 ```bash
 # Check error bucket
-aws s3 ls s3://rum-pipeline-raw-data/errors/ --recursive | tail -20
+aws s3 ls s3://rum-pipeline-data-lake-<account-id>/errors/ --recursive | tail -20
 
 # Check Firehose status
 aws firehose describe-delivery-stream \
@@ -216,7 +216,7 @@ aws firehose describe-delivery-stream \
   --query 'DeliveryStreamDescription.DeliveryStreamStatus'
 
 # Reprocess failed records — re-send error files to Firehose
-aws s3 cp s3://rum-pipeline-raw-data/errors/<error-file> /tmp/error-records.json
+aws s3 cp s3://rum-pipeline-data-lake-<account-id>/errors/<error-file> /tmp/error-records.json
 # Parse records and re-send to Firehose
 ```
 

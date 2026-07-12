@@ -33,6 +33,7 @@ Next.js 14 Web UI를 통해 채팅 인터페이스 + 리포트 다운로드 제�
 - `proxy.py` — EC2에서 실행되는 HTTP 프록시. boto3 invoke-agent-runtime으로 AgentCore Runtime 호출, SSE 스트리밍 중계 (port 8080)
 - `requirements-proxy.txt` — EC2 proxy.py 의존성 (starlette, uvicorn, websockets, boto3)
 - `rum-agent.service` — proxy.py systemd 서비스 유닛 파일
+- `rum-nextjs.service` — web-app(Next.js 14, port 3000) systemd 서비스 유닛 파일 (rum-agent.service 이후 기동)
 - `scripts/setup-agentcore.sh` — AgentCore 환경 설정 스크립트 (프로젝트 루트 `scripts/` 에 위치)
 
 ### Key Commands
@@ -93,6 +94,7 @@ Provides a chat interface with report download via Next.js 14 Web UI.
 - `proxy.py` — HTTP proxy running on EC2. Calls AgentCore Runtime via boto3 invoke-agent-runtime, relays SSE stream (port 8080)
 - `requirements-proxy.txt` — EC2 proxy.py dependencies (starlette, uvicorn, websockets, boto3)
 - `rum-agent.service` — proxy.py systemd service unit file
+- `rum-nextjs.service` — web-app (Next.js 14, port 3000) systemd service unit file (starts after rum-agent.service)
 - `scripts/setup-agentcore.sh` — AgentCore environment setup script (located in project root `scripts/`)
 
 ### Key Commands

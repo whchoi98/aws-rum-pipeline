@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Per-user isolation flow diagram (x-user-sub → session_id → AgentCore Memory)
 - Multi-site support: `appName` config across all SDKs, `app_name` Glue partition, Grafana `$app` filter (ADR-008)
 - Web SDK: `device_id` persistence, 30-minute session timeout, `page_leave` dwell-time event
+- llm-monitor.whchoi.net site onboarding: dedicated API key, Next.js `RumProvider` integration, and per-site admin dashboard script (`scripts/deploy-llm-monitor-dashboard.py` — 12 sections, 61 panels)
 
 ### Changed
 
@@ -72,6 +73,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Agent UI 401 Unauthorized: fallback to anonymous when Lambda@Edge (SSO) is not attached
 - Agent UI SSE client parsing: buffer-based event parsing to handle CloudFront response buffering
 - Beacon authentication bug causing `sendBeacon` requests to be rejected with 401 (dedicated query-string authorizer)
+- Browser IIFE bundle exposed the export namespace instead of the class — `window.RumSDK.init` now matches the documented snippet (esbuild footer unwrap)
 
 ### Security
 
@@ -79,6 +81,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Secret patterns expanded from 6 to 10 (added AWS secret key, private key, JWT, Slack webhook/token)
 - Write/Edit PreToolUse hook added for secret scanning on file creation/modification
 - Deny list expanded from 8 to 18 rules (added git clean, git checkout/restore, eval, chmod 777, terraform apply -auto-approve)
+- api-gateway module `enable_auth` now defaults to `true` (secure by default — removes unauthenticated ingest endpoint footgun)
 - Grafana API key scrubbed from settings.local.json allow rules
 
 ## [0.5.0] - 2026-04-04
@@ -225,6 +228,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 사용자별 격리 흐름 다이어그램 (x-user-sub → session_id → AgentCore Memory)
 - 멀티사이트 지원: 모든 SDK에 appName 설정, app_name Glue 파티션, Grafana $app 필터 (ADR-008)
 - 웹 SDK: device_id 영속화, 30분 세션 타임아웃, page_leave 체류시간 이벤트
+- llm-monitor.whchoi.net 사이트 온보딩: 전용 API 키, Next.js `RumProvider` 통합, 사이트 전용 관리자 대시보드 스크립트 (`scripts/deploy-llm-monitor-dashboard.py` — 12개 섹션 61패널)
 
 ### Changed
 
@@ -271,6 +275,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Agent UI 401 Unauthorized: Lambda@Edge (SSO) 미연결 시 anonymous fallback
 - Agent UI SSE 클라이언트 파싱: CloudFront 응답 버퍼링 대응 버퍼 기반 이벤트 파싱
 - sendBeacon 요청이 401로 거부되던 beacon 인증 버그 (쿼리스트링 전용 authorizer)
+- 브라우저 IIFE 번들이 클래스 대신 export 네임스페이스를 노출하던 문제 — `window.RumSDK.init`이 문서 스니펫과 일치하도록 esbuild footer 언랩
 
 ### Security
 
@@ -279,6 +284,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Write/Edit PreToolUse 훅 추가 — 파일 생성/수정 시 시크릿 스캔
 - deny 리스트 8개 → 18개 확장 (git clean, git checkout/restore, eval, chmod 777, terraform apply -auto-approve)
 - settings.local.json에서 Grafana API 키 평문 제거
+- api-gateway 모듈 `enable_auth` 기본값을 `true`로 변경 (secure by default — 무인증 수집 엔드포인트 footgun 제거)
 
 ## [0.5.0] - 2026-04-04
 

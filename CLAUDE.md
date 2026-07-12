@@ -59,6 +59,7 @@ agentcore/          - Bedrock AgentCore RUM 분석 에이전트 + Web UI
   web-app/          - Next.js 14 Web UI (메인 채팅 인터페이스)
   proxy.py          - EC2 HTTP 프록시 (AgentCore Runtime invoke, port 8080)
   rum-agent.service - proxy.py systemd 서비스
+  rum-nextjs.service - web-app(Next.js, port 3000) systemd 서비스
 cdk/                - AWS CDK (TypeScript) — Terraform과 동일 인프라
   lib/constructs/   - 12개 Construct (Terraform 모듈과 1:1 대응, auth·openreplay 포함)
   lib/rum-pipeline-stack.ts - 메인 스택
@@ -215,6 +216,7 @@ agentcore/          - Bedrock AgentCore RUM analytics agent + Web UI
   web-app/          - Next.js 14 Web UI (main chat interface)
   proxy.py          - EC2 HTTP proxy (AgentCore Runtime invoke, port 8080)
   rum-agent.service - proxy.py systemd service
+  rum-nextjs.service - web-app (Next.js, port 3000) systemd service
 cdk/                - AWS CDK (TypeScript) — same infrastructure as Terraform
   lib/constructs/   - 12 Constructs (1:1 mapping with Terraform modules, incl. auth & openreplay)
   lib/rum-pipeline-stack.ts - Main stack
