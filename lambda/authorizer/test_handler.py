@@ -31,6 +31,16 @@ def _make_event(api_key=None):
     }
 
 
+def _make_beacon_event(api_key=None):
+    """Helper: beacon 경로 — apiKey를 쿼리스트링으로 전달하는 authorizer 이벤트."""
+    event = _make_event(api_key=None)
+    event["routeKey"] = "POST /v1/events/beacon"
+    event["requestContext"]["http"]["path"] = "/v1/events/beacon"
+    if api_key is not None:
+        event["queryStringParameters"] = {"apiKey": api_key}
+    return event
+
+
 class TestAuthorizerAllow:
     @patch("handler.ssm")
     def test_valid_key_returns_authorized(self, mock_ssm):
@@ -141,3 +151,56 @@ class TestSsmFailure:
         result = handler.handler(event, None)
 
         assert result["isAuthorized"] is False
+
+
+class TestQueryStringApiKey:
+    @patch("handler.ssm")
+    def test_valid_query_key_returns_authorized(self, mock_ssm):
+        import handler
+        handler._key_cache = {"keys": None, "expires": 0}
+
+        mock_ssm.get_parameter.return_value = {
+            "Parameter": {"Value": "rum-dev-abc123"}
+        }
+        event = _make_beacon_event("rum-dev-abc123")
+        result = handler.handler(event, None)
+
+        assert result["isAuthorized"] is True
+        assert result["context"]["apiKeyId"] == "rum-dev-abc123"
+
+    @patch("handler.ssm")
+    def test_invalid_query_key_returns_unauthorized(self, mock_ssm):
+        import handler
+        handler._key_cache = {"keys": None, "expires": 0}
+
+        mock_ssm.get_parameter.return_value = {
+            "Parameter": {"Value": "rum-dev-abc123"}
+        }
+        event = _make_beacon_event("wrong-key")
+        result = handler.handler(event, None)
+
+        assert result["isAuthorized"] is False
+
+    def test_missing_query_key_returns_unauthorized(self):
+        import handler
+        handler._key_cache = {"keys": None, "expires": 0}
+
+        event = _make_beacon_event(api_key=None)
+        result = handler.handler(event, None)
+
+        assert result["isAuthorized"] is False
+
+    @patch("handler.ssm")
+    def test_header_takes_precedence_over_query(self, mock_ssm):
+        import handler
+        handler._key_cache = {"keys": None, "expires": 0}
+
+        mock_ssm.get_parameter.return_value = {
+            "Parameter": {"Value": "header-key"}
+        }
+        event = _make_event("header-key")
+        event["queryStringParameters"] = {"apiKey": "query-key"}
+        result = handler.handler(event, None)
+
+        assert result["isAuthorized"] is True
+        assert result["context"]["apiKeyId"] == "header-key"
