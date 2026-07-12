@@ -5,9 +5,10 @@
 
 # 🇰🇷 한국어
 
-## Runbook 15: 신규 사이트 온보딩
+## 런북: 신규 사이트 온보딩
 
-**목적**: 새 사이트/앱을 RUM 파이프라인에 연결한다. 인프라 재배포 불필요.
+### 개요
+새 사이트/앱을 RUM 파이프라인에 연결한다. 인프라 재배포 불필요.
 
 ### 사전 조건
 - 파이프라인이 멀티사이트 버전으로 배포되어 있을 것 (ADR-008)
@@ -50,7 +51,7 @@ RumSDK.init({
 모바일: iOS `RumConfig(endpoint:apiKey:appName:appVersion:)`, Android `Config(endpoint=, apiKey=, appName=, appVersion=)`.
 
 #### 4. 검증
-- 10분 후 S3 확인: `aws s3 ls s3://rum-pipeline-raw-events/raw/app_name=shop-web/`
+- 10분 후 S3 확인: `aws s3 ls s3://rum-pipeline-data-lake-<account-id>/raw/app_name=shop-web/`
 - Athena: `SELECT COUNT(*) FROM rum_pipeline_db.rum_events WHERE app_name='shop-web' AND year='...' AND month='...' AND day='...'`
 - Grafana 대시보드 상단 `Site / App` 드롭다운에 새 app_name 표시 확인
 
@@ -62,9 +63,10 @@ RumSDK.init({
 
 # 🇺🇸 English
 
-## Runbook 15: New Site Onboarding
+## Runbook: New Site Onboarding
 
-**Purpose**: Connect a new site/app to the RUM pipeline. No infrastructure redeployment required.
+### Overview
+Connect a new site/app to the RUM pipeline. No infrastructure redeployment required.
 
 ### Prerequisites
 - The pipeline must be deployed on the multi-site version (ADR-008)
@@ -107,7 +109,7 @@ RumSDK.init({
 Mobile: iOS `RumConfig(endpoint:apiKey:appName:appVersion:)`, Android `Config(endpoint=, apiKey=, appName=, appVersion=)`.
 
 #### 4. Verification
-- Check S3 after 10 minutes: `aws s3 ls s3://rum-pipeline-raw-events/raw/app_name=shop-web/`
+- Check S3 after 10 minutes: `aws s3 ls s3://rum-pipeline-data-lake-<account-id>/raw/app_name=shop-web/`
 - Athena: `SELECT COUNT(*) FROM rum_pipeline_db.rum_events WHERE app_name='shop-web' AND year='...' AND month='...' AND day='...'`
 - Confirm the new app_name appears in the `Site / App` dropdown at the top of the Grafana dashboard
 

@@ -7,8 +7,8 @@
 
 # ADR-008: 멀티사이트 식별자 — app_name 파티션 키
 
-**Date**: 2026-07-12
-**Status**: Accepted
+## Status
+Accepted
 
 ## Context
 
@@ -40,8 +40,8 @@ apiKeyId를 스탬핑, (c) 하이브리드.
 
 # ADR-008: Multi-Site Identifier — app_name Partition Key
 
-**Date**: 2026-07-12
-**Status**: Accepted
+## Status
+Accepted
 
 ## Context
 

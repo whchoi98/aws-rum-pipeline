@@ -71,7 +71,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Agent UI SSE timeout: ALB idle_timeout 180s + CloudFront origin_keepalive_timeout 60s
 - Agent UI 401 Unauthorized: fallback to anonymous when Lambda@Edge (SSO) is not attached
 - Agent UI SSE client parsing: buffer-based event parsing to handle CloudFront response buffering
-- Fixed beacon authentication bug causing `sendBeacon` requests to be rejected with 401 (dedicated query-string authorizer)
+- Beacon authentication bug causing `sendBeacon` requests to be rejected with 401 (dedicated query-string authorizer)
 
 ### Security
 
