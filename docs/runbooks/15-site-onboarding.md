@@ -54,6 +54,7 @@ RumSDK.init({
 - 10분 후 S3 확인: `aws s3 ls s3://rum-pipeline-data-lake-<account-id>/raw/app_name=shop-web/`
 - Athena: `SELECT COUNT(*) FROM rum_pipeline_db.rum_events WHERE app_name='shop-web' AND year='...' AND month='...' AND day='...'`
 - Grafana 대시보드 상단 `Site / App` 드롭다운에 새 app_name 표시 확인
+- 참고: 배포 직후 데이터가 없거나 파티션 미등록 상태에서는 Grafana의 Site / App 드롭다운이 비어 패널이 일시적으로 SQL 오류를 표시할 수 있다 — 첫 데이터 적재 + 파티션 등록 후 해소된다.
 
 ### 키↔사이트 매핑 대장
 | app_name | API 키 (앞 8자) | 도메인 | 발급일 | 담당 |
@@ -112,6 +113,7 @@ Mobile: iOS `RumConfig(endpoint:apiKey:appName:appVersion:)`, Android `Config(en
 - Check S3 after 10 minutes: `aws s3 ls s3://rum-pipeline-data-lake-<account-id>/raw/app_name=shop-web/`
 - Athena: `SELECT COUNT(*) FROM rum_pipeline_db.rum_events WHERE app_name='shop-web' AND year='...' AND month='...' AND day='...'`
 - Confirm the new app_name appears in the `Site / App` dropdown at the top of the Grafana dashboard
+- Note: right after deployment, before any data lands and partitions are registered, the Grafana Site / App dropdown may be empty and panels may briefly show SQL errors — this resolves after the first data arrives and partitions are registered.
 
 ### Key↔Site Mapping Ledger
 | app_name | API Key (first 8 chars) | Domain | Issued | Owner |

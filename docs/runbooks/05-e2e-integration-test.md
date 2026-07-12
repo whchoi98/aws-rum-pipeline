@@ -39,9 +39,11 @@ bash scripts/test-ingestion.sh "${API_URL}" "${API_KEY}"
 ```bash
 # 2~3분 후 S3에 데이터 확인 (Firehose 버퍼링 시간)
 TODAY=$(date +%Y/%m/%d)
-aws s3 ls "s3://rum-pipeline-data-lake-<account-id>/raw/platform=web/year=$(date +%Y)/month=$(date +%m)/day=$(date +%d)/" \
+aws s3 ls "s3://rum-pipeline-data-lake-<account-id>/raw/app_name=unknown/platform=web/year=$(date +%Y)/month=$(date +%m)/day=$(date +%d)/" \
   --recursive | tail -5
 ```
+
+(test-ingestion.sh는 `app_name`을 지정하지 않으므로 transform Lambda가 기본값 `unknown`을 주입한다 — 실제 사이트로 테스트하려면 이벤트 페이로드에 `app_name`을 추가하고 경로의 `unknown`을 해당 값으로 바꾼다.)
 
 ### Athena 쿼리 검증
 
@@ -90,9 +92,11 @@ bash scripts/test-ingestion.sh "${API_URL}" "${API_KEY}"
 ```bash
 # Check S3 for data after 2-3 minutes (Firehose buffering time)
 TODAY=$(date +%Y/%m/%d)
-aws s3 ls "s3://rum-pipeline-data-lake-<account-id>/raw/platform=web/year=$(date +%Y)/month=$(date +%m)/day=$(date +%d)/" \
+aws s3 ls "s3://rum-pipeline-data-lake-<account-id>/raw/app_name=unknown/platform=web/year=$(date +%Y)/month=$(date +%m)/day=$(date +%d)/" \
   --recursive | tail -5
 ```
+
+(test-ingestion.sh does not set `app_name`, so the transform Lambda injects the default `unknown` — to test with a real site, add `app_name` to the event payload and replace `unknown` in the path with that value.)
 
 ### Athena Query Verification
 
