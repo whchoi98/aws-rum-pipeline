@@ -1531,7 +1531,7 @@ apiKeyId를 스탬핑, (c) 하이브리드.
 모바일: iOS `RumConfig(endpoint:apiKey:appName:appVersion:)`, Android `Config(endpoint=, apiKey=, appName=, appVersion=)`.
 
 ### 4. 검증
-- 10분 후 S3 확인: `aws s3 ls s3://rum-pipeline-raw-events/raw/app_name=shop-web/`
+- 10분 후 S3 확인: `aws s3 ls s3://rum-pipeline-data-lake-<account-id>/raw/app_name=shop-web/`
 - Athena: `SELECT COUNT(*) FROM rum_pipeline_db.rum_events WHERE app_name='shop-web' AND year='...' AND month='...' AND day='...'`
 - Grafana 대시보드 상단 `Site / App` 드롭다운에 새 app_name 표시 확인
 
@@ -1594,7 +1594,7 @@ Expected: `Done: sent=250 failed=0/5`
 
 - [ ] **Step 4: S3 파티션 확인 (Firehose 버퍼 60초+ 대기)**
 
-Run: `aws s3 ls s3://rum-pipeline-raw-events/raw/`
+Run: `aws s3 ls s3://rum-pipeline-data-lake-<account-id>/raw/`
 Expected: `PRE app_name=site-a/`, `PRE app_name=site-b/`, `PRE app_name=site-c/`
 
 - [ ] **Step 5: 파티션 복구 + Athena 검증**
