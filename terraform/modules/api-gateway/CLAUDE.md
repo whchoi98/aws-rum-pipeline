@@ -36,6 +36,7 @@ HTTP API Gateway와 Ingest Lambda를 관리하여 클라이언트 RUM 이벤트�
 - CORS는 `POST`, `OPTIONS` 메서드만 허용하며 `x-api-key` 헤더 포함
 - 스로틀: burst 1000, rate 500 (기본 스테이지 설정)
 - Authorizer 결과 TTL은 300초 (5분 캐싱)
+- `POST /v1/events` 라우트는 `api_key` 헤더 authorizer, `POST /v1/events/beacon` 라우트는 `api_key_beacon` 쿼리스트링 authorizer 사용 (sendBeacon은 헤더 설정 불가)
 
 <p align="right"><a href="#-english">🇺🇸 English ↓</a></p>
 
