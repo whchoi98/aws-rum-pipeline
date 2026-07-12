@@ -10,4 +10,9 @@ describe('getBrowserContext', () => {
     expect(ctx.device).toHaveProperty('browser');
     expect(ctx).toHaveProperty('connection');
   });
+
+  it('url에 호스트가 포함된다', () => {
+    const ctx = getBrowserContext();
+    expect(ctx.url).toContain(location.host);
+  });
 });

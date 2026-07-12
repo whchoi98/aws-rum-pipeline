@@ -3,7 +3,7 @@ import { Transport } from '../src/transport';
 import type { RumEvent } from '../src/config';
 
 const events: RumEvent[] = [{
-  session_id: 's1', user_id: 'anon', device_id: 'd1',
+  session_id: 's1', user_id: 'anon', device_id: 'd1', app_name: 'test-app',
   timestamp: Date.now(), platform: 'web', app_version: '1.0.0',
   event_type: 'action', event_name: 'click', payload: {},
   context: { url: '/', device: { os: 'macOS', browser: 'Chrome' }, connection: { type: '4g', rtt: 50 } },

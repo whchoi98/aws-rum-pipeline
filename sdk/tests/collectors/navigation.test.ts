@@ -9,7 +9,7 @@ describe('NavigationCollector', () => {
   beforeEach(() => {
     captured = [];
     collector = new NavigationCollector({
-      sessionId: 's1', deviceId: 'd1', appVersion: '1.0.0',
+      sessionId: 's1', deviceId: 'd1', appName: 'test-app', appVersion: '1.0.0',
       onEvent: (e) => captured.push(e),
     });
   });

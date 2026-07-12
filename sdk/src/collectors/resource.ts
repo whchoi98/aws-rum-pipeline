@@ -4,6 +4,7 @@ import { getBrowserContext } from '../utils/context';
 interface CollectorOptions {
   sessionId: string;
   deviceId: string;
+  appName: string;
   appVersion: string;
   onEvent: (e: RumEvent) => void;
 }
@@ -16,9 +17,10 @@ export class ResourceCollector {
     this.observer = new PerformanceObserver((list) => {
       for (const entry of list.getEntries() as PerformanceResourceTiming[]) {
         if (!['xmlhttprequest', 'fetch'].includes(entry.initiatorType)) continue;
-        const { sessionId, deviceId, appVersion } = opts;
+        const { sessionId, deviceId, appName, appVersion } = opts;
         opts.onEvent({
           session_id: sessionId, user_id: 'anonymous', device_id: deviceId,
+          app_name: appName,
           timestamp: Date.now(), platform: 'web', app_version: appVersion,
           event_type: 'resource',
           event_name: entry.initiatorType === 'fetch' ? 'fetch' : 'xhr',

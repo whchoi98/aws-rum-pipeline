@@ -5,6 +5,7 @@ import { getBrowserContext } from '../utils/context';
 interface CollectorOptions {
   sessionId: string;
   deviceId: string;
+  appName: string;
   appVersion: string;
   onEvent: (e: RumEvent) => void;
 }
@@ -12,9 +13,10 @@ interface CollectorOptions {
 export class WebVitalsCollector {
   constructor(opts: CollectorOptions) {
     const emit = (name: string, value: number, rating: string, navigationType?: string) => {
-      const { sessionId, deviceId, appVersion } = opts;
+      const { sessionId, deviceId, appName, appVersion } = opts;
       opts.onEvent({
         session_id: sessionId, user_id: 'anonymous', device_id: deviceId,
+        app_name: appName,
         timestamp: Date.now(), platform: 'web', app_version: appVersion,
         event_type: 'performance', event_name: name,
         payload: { value, rating, navigationType: navigationType ?? 'navigate' },

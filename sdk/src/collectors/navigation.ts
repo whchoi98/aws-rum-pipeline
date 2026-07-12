@@ -4,6 +4,7 @@ import { getBrowserContext } from '../utils/context';
 interface CollectorOptions {
   sessionId: string;
   deviceId: string;
+  appName: string;
   appVersion: string;
   onEvent: (e: RumEvent) => void;
 }
@@ -34,9 +35,10 @@ export class NavigationCollector {
   }
 
   private makeEvent(name: string, payload: Record<string, unknown>): RumEvent {
-    const { sessionId, deviceId, appVersion } = this.opts;
+    const { sessionId, deviceId, appName, appVersion } = this.opts;
     return {
       session_id: sessionId, user_id: 'anonymous', device_id: deviceId,
+      app_name: appName,
       timestamp: Date.now(), platform: 'web', app_version: appVersion,
       event_type: 'navigation', event_name: name, payload,
       context: getBrowserContext(),

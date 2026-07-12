@@ -6,7 +6,7 @@ export function getBrowserContext(): Context {
   const nav = navigator as Navigator & { connection?: { effectiveType?: string; rtt?: number } };
   const conn = nav.connection;
   return {
-    url: location.pathname + location.search,
+    url: location.host + location.pathname + location.search,
     device: {
       os: getOS(navigator.userAgent),
       browser: getBrowser(navigator.userAgent),
