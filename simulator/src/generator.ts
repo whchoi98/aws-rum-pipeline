@@ -5,6 +5,7 @@ export interface RumEvent {
   session_id: string;
   user_id: string;
   device_id: string;
+  app_name: string;
   timestamp: number;
   platform: 'web' | 'ios' | 'android';
   app_version: string;
@@ -86,6 +87,7 @@ export function generateEvents(session: SessionContext, count: number, scenario:
       session_id: session.session_id,
       user_id: session.user_id,
       device_id: session.device_id,
+      app_name: session.app_name,
       timestamp: Date.now() - Math.floor(Math.random() * 60000),
       platform: session.platform,
       app_version: session.app_version,
