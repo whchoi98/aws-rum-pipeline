@@ -75,7 +75,7 @@ export class Firehose extends Construct {
       extendedS3DestinationConfiguration: {
         bucketArn: s3Bucket.bucketArn,
         roleArn: firehoseRole.roleArn,
-        prefix: 'raw/platform=!{partitionKeyFromLambda:platform}/year=!{partitionKeyFromLambda:year}/month=!{partitionKeyFromLambda:month}/day=!{partitionKeyFromLambda:day}/hour=!{partitionKeyFromLambda:hour}/',
+        prefix: 'raw/app_name=!{partitionKeyFromLambda:app_name}/platform=!{partitionKeyFromLambda:platform}/year=!{partitionKeyFromLambda:year}/month=!{partitionKeyFromLambda:month}/day=!{partitionKeyFromLambda:day}/hour=!{partitionKeyFromLambda:hour}/',
         errorOutputPrefix: 'errors/year=!{timestamp:yyyy}/month=!{timestamp:MM}/day=!{timestamp:dd}/hour=!{timestamp:HH}/!{firehose:error-output-type}/',
         bufferingHints: {
           sizeInMBs: bufferingSizeMb,

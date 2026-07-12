@@ -63,26 +63,38 @@ export class ApiGateway extends Construct {
       };
     }
 
-    let httpAuthorizer: apigwv2.IHttpRouteAuthorizer | undefined;
+    // beacon은 sendBeacon 특성상 apiKey를 쿼리스트링으로 보냄 — 경로별 authorizer 분리
+    let headerAuthorizer: apigwv2.IHttpRouteAuthorizer | undefined;
+    let beaconAuthorizer: apigwv2.IHttpRouteAuthorizer | undefined;
     if (authorizerFunction) {
-      httpAuthorizer = new authorizers.HttpLambdaAuthorizer('ApiKeyAuthorizer', authorizerFunction, {
+      headerAuthorizer = new authorizers.HttpLambdaAuthorizer('ApiKeyAuthorizer', authorizerFunction, {
         authorizerName: `${projectName}-api-key-authorizer`,
         responseTypes: [authorizers.HttpLambdaResponseType.SIMPLE],
         identitySource: ['$request.header.x-api-key'],
+        resultsCacheTtl: cdk.Duration.seconds(300),
+      });
+      beaconAuthorizer = new authorizers.HttpLambdaAuthorizer('ApiKeyBeaconAuthorizer', authorizerFunction, {
+        authorizerName: `${projectName}-api-key-beacon-authorizer`,
+        responseTypes: [authorizers.HttpLambdaResponseType.SIMPLE],
+        identitySource: ['$request.querystring.apiKey'],
         resultsCacheTtl: cdk.Duration.seconds(300),
       });
     }
 
     const lambdaIntegration = new integrations.HttpLambdaIntegration('IngestIntegration', ingestFn);
 
-    for (const path of ['/v1/events', '/v1/events/beacon']) {
-      httpApi.addRoutes({
-        path,
-        methods: [apigwv2.HttpMethod.POST],
-        integration: lambdaIntegration,
-        authorizer: httpAuthorizer,
-      });
-    }
+    httpApi.addRoutes({
+      path: '/v1/events',
+      methods: [apigwv2.HttpMethod.POST],
+      integration: lambdaIntegration,
+      authorizer: headerAuthorizer,
+    });
+    httpApi.addRoutes({
+      path: '/v1/events/beacon',
+      methods: [apigwv2.HttpMethod.POST],
+      integration: lambdaIntegration,
+      authorizer: beaconAuthorizer,
+    });
 
     if (wafAclArn) {
       new cdk.aws_wafv2.CfnWebACLAssociation(this, 'WafAssociation', {

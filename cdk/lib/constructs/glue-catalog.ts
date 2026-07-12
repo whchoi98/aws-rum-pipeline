@@ -52,6 +52,7 @@ export class GlueCatalog extends Construct {
           ],
         }),
         partitionKeys: [
+          { name: 'app_name', type: 'string' },
           { name: 'platform', type: 'string' },
           { name: 'year', type: 'string' },
           { name: 'month', type: 'string' },
