@@ -24,6 +24,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - AgentCore Gateway configuration details (rum-athena-gw, MCP Tool, forbidden functions)
 - Three analysis paths comparison table (Grafana vs CloudWatch vs AI Agent)
 - Per-user isolation flow diagram (x-user-sub → session_id → AgentCore Memory)
+- Multi-site support: `appName` config across all SDKs, `app_name` Glue partition, Grafana `$app` filter (ADR-008)
+- Web SDK: `device_id` persistence, 30-minute session timeout, `page_leave` dwell-time event
 
 ### Changed
 
@@ -69,6 +71,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Agent UI SSE timeout: ALB idle_timeout 180s + CloudFront origin_keepalive_timeout 60s
 - Agent UI 401 Unauthorized: fallback to anonymous when Lambda@Edge (SSO) is not attached
 - Agent UI SSE client parsing: buffer-based event parsing to handle CloudFront response buffering
+- Fixed beacon authentication bug causing `sendBeacon` requests to be rejected with 401 (dedicated query-string authorizer)
 
 ### Security
 
@@ -220,6 +223,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - AgentCore Gateway 구성 상세 (rum-athena-gw, MCP Tool, 금지 함수)
 - 세 분석 경로 비교표 (Grafana vs CloudWatch vs AI Agent)
 - 사용자별 격리 흐름 다이어그램 (x-user-sub → session_id → AgentCore Memory)
+- 멀티사이트 지원: 모든 SDK에 appName 설정, app_name Glue 파티션, Grafana $app 필터 (ADR-008)
+- 웹 SDK: device_id 영속화, 30분 세션 타임아웃, page_leave 체류시간 이벤트
 
 ### Changed
 
@@ -265,6 +270,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Agent UI SSE 타임아웃: ALB idle_timeout 180초 + CloudFront origin_keepalive_timeout 60초
 - Agent UI 401 Unauthorized: Lambda@Edge (SSO) 미연결 시 anonymous fallback
 - Agent UI SSE 클라이언트 파싱: CloudFront 응답 버퍼링 대응 버퍼 기반 이벤트 파싱
+- sendBeacon 요청이 401로 거부되던 beacon 인증 버그 (쿼리스트링 전용 authorizer)
 
 ### Security
 

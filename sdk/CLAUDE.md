@@ -33,6 +33,8 @@ npm run build      # esbuild 번들
 - 이벤트 배치 전송으로 네트워크 요청 최소화
 - 테스트는 vitest (jest 대체)
 - esbuild로 빌드 (tsc는 타입 체크만)
+- 모든 이벤트에 app_name 스탬핑 (init의 appName 필수 옵션) — sanitize(`^[a-z0-9-]{1,64}$`) 후 전송
+- device_id는 localStorage에 영속화(스토리지 불가 시 인메모리 폴백), 세션은 sessionStorage 기반 30분 비활동 타임아웃으로 갱신
 
 <p align="right"><a href="#-english">🇺🇸 English ↓</a></p>
 
@@ -65,5 +67,7 @@ npm run build      # esbuild bundle
 - Minimize network requests with batched event transmission
 - Tests use vitest (replaces jest)
 - Build with esbuild (tsc for type checking only)
+- Stamp every event with `app_name` (the `appName` init option is required) — sanitized (`^[a-z0-9-]{1,64}$`) before sending
+- `device_id` persists in localStorage (in-memory fallback if storage is unavailable); session persists in sessionStorage with a 30-minute inactivity timeout that renews on activity
 
 <p align="right"><a href="#-한국어">🇰🇷 한국어 ↑</a></p>

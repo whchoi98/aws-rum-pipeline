@@ -34,13 +34,14 @@ x-api-key: <api-key>          # 인증 활성화 시 필수
 
 ```json
 [
-  { "event_type": "page_view", "url": "https://example.com", "timestamp": 1700000000 },
-  { "event_type": "click", "element": "#btn", "timestamp": 1700000001 }
+  { "event_type": "page_view", "app_name": "shop-web", "url": "https://example.com", "timestamp": 1700000000 },
+  { "event_type": "click", "app_name": "shop-web", "element": "#btn", "timestamp": 1700000001 }
 ]
 ```
 
 - 단일 JSON 객체 또는 JSON 배열 지원
 - Base64 인코딩된 body 자동 감지
+- `app_name`은 SDK init의 `appName` 옵션 값이 스탬핑됨 (transform Lambda가 sanitize, 누락 시 `unknown`)
 
 **응답**
 
@@ -56,6 +57,12 @@ x-api-key: <api-key>          # 인증 활성화 시 필수
 ### POST `/v1/events/beacon`
 
 `/v1/events`와 동일. 브라우저 `navigator.sendBeacon()` 호출용 별도 경로.
+
+**인증**: 쿼리스트링 `?apiKey=`(전용 authorizer `api_key_beacon`). `sendBeacon()`은 커스텀 헤더를 보낼 수 없으므로 `x-api-key` 헤더 대신 쿼리스트링으로 전달한다.
+
+```
+POST /v1/events/beacon?apiKey=<api-key> HTTP/1.1
+```
 
 ---
 
@@ -167,13 +174,14 @@ x-api-key: <api-key>          # Required when auth is enabled
 
 ```json
 [
-  { "event_type": "page_view", "url": "https://example.com", "timestamp": 1700000000 },
-  { "event_type": "click", "element": "#btn", "timestamp": 1700000001 }
+  { "event_type": "page_view", "app_name": "shop-web", "url": "https://example.com", "timestamp": 1700000000 },
+  { "event_type": "click", "app_name": "shop-web", "element": "#btn", "timestamp": 1700000001 }
 ]
 ```
 
 - Accepts single JSON object or JSON array
 - Auto-detects Base64-encoded body
+- `app_name` is stamped from the SDK's `appName` init option (sanitized by the transform Lambda; defaults to `unknown` when missing)
 
 **Response**
 
@@ -189,6 +197,12 @@ x-api-key: <api-key>          # Required when auth is enabled
 ### POST `/v1/events/beacon`
 
 Identical to `/v1/events`. Separate route for browser `navigator.sendBeacon()` calls.
+
+**Authentication**: Query string `?apiKey=` (dedicated authorizer `api_key_beacon`). Since `sendBeacon()` cannot send custom headers, the key is passed via the query string instead of the `x-api-key` header.
+
+```
+POST /v1/events/beacon?apiKey=<api-key> HTTP/1.1
+```
 
 ---
 
