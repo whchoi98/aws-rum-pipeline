@@ -32,9 +32,9 @@ variable "tags" {
 }
 
 variable "enable_auth" {
-  description = "Enable Lambda Authorizer and WAF (must be plan-time known)"
+  description = "Enable Lambda Authorizer and WAF (must be plan-time known). 기본값 true — 비활성화 시 수집 엔드포인트가 무인증 공개됨"
   type        = bool
-  default     = false
+  default     = true
 }
 
 variable "authorizer_invoke_arn" {
