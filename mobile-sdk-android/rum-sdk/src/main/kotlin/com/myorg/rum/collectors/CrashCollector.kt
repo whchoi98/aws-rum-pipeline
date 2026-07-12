@@ -20,6 +20,7 @@ class CrashCollector(
     private val sessionProvider: () -> String,
     private val userProvider: () -> String,
     private val deviceId: String,
+    private val appName: String,
     private val appVersion: String,
     private val screenNameProvider: () -> String,
     private val contextProvider: () -> RumContext
@@ -51,6 +52,7 @@ class CrashCollector(
                 sessionId = sessionProvider(),
                 userId = userProvider(),
                 deviceId = deviceId,
+                appName = appName,
                 timestamp = System.currentTimeMillis(),
                 appVersion = appVersion,
                 eventType = "error",

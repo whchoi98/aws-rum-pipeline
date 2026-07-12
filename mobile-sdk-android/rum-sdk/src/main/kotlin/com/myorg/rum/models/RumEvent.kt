@@ -13,6 +13,8 @@ data class RumEvent(
     val userId: String,
     /** 디바이스 UUID */
     val deviceId: String,
+    /** 사이트/앱 식별자 (멀티사이트 구분) */
+    val appName: String,
     /** 이벤트 발생 시각 (Unix epoch ms) */
     val timestamp: Long,
     /** 플랫폼 고정값 */
@@ -34,6 +36,7 @@ data class RumEvent(
             put("session_id", sessionId)
             put("user_id", userId)
             put("device_id", deviceId)
+            put("app_name", appName)
             put("timestamp", timestamp)
             put("platform", platform)
             put("app_version", appVersion)
@@ -56,6 +59,7 @@ data class RumEvent(
                 sessionId = json.getString("session_id"),
                 userId = json.optString("user_id", "anonymous"),
                 deviceId = json.getString("device_id"),
+                appName = json.optString("app_name", "unknown"),
                 timestamp = json.getLong("timestamp"),
                 platform = json.optString("platform", "android"),
                 appVersion = json.optString("app_version", ""),
