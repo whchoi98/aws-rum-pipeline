@@ -3,6 +3,7 @@ import { EventBuffer } from './buffer';
 import { Transport } from './transport';
 import { generateId } from './utils/id';
 import { sanitizeAppName } from './utils/app-name';
+import { getBrowserContext } from './utils/context';
 import { ErrorCollector } from './collectors/error';
 import { NavigationCollector } from './collectors/navigation';
 import { WebVitalsCollector } from './collectors/web-vitals';
@@ -80,7 +81,7 @@ export class RumSDK {
       timestamp: Date.now(),
       platform: 'web', app_version: '', event_type: 'action',
       event_name: name, payload: payload as Record<string, unknown>,
-      context: { url: location.pathname, device: { os: '', browser: '' }, connection: { type: '', rtt: 0 } },
+      context: getBrowserContext(),
     });
   }
 }
