@@ -46,7 +46,7 @@ final class TransportTests: XCTestCase {
 
     private func makeConfig(endpoint: String = "https://api.example.com",
                             apiKey: String = "test-api-key") -> RumConfig {
-        RumConfig(endpoint: endpoint, apiKey: apiKey, appVersion: "1.0.0")
+        RumConfig(endpoint: endpoint, apiKey: apiKey, appName: "test-app", appVersion: "1.0.0")
     }
 
     private func makeMockSession() -> URLSession {
@@ -61,6 +61,7 @@ final class TransportTests: XCTestCase {
             userId:     "anonymous",
             deviceId:   UUID().uuidString,
             timestamp:  Int64(Date().timeIntervalSince1970 * 1000),
+            appName:    "test-app",
             appVersion: "1.0.0",
             eventType:  .action,
             eventName:  .tap,

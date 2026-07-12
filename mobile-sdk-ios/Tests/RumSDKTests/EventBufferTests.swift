@@ -27,6 +27,7 @@ final class EventBufferTests: XCTestCase {
         RumConfig(
             endpoint:      "https://example.com",
             apiKey:        "test-key",
+            appName:       "test-app",
             appVersion:    "1.0.0",
             sampleRate:    1.0,
             flushInterval: flushInterval,
@@ -40,6 +41,7 @@ final class EventBufferTests: XCTestCase {
             userId:     "anonymous",
             deviceId:   UUID().uuidString,
             timestamp:  Int64(Date().timeIntervalSince1970 * 1000),
+            appName:    "test-app",
             appVersion: "1.0.0",
             eventType:  .action,
             eventName:  name,
@@ -98,6 +100,7 @@ final class EventBufferTests: XCTestCase {
         let config    = RumConfig(
             endpoint: "https://example.com",
             apiKey: "key",
+            appName: "test-app",
             appVersion: "1.0.0",
             sampleRate: 1.0,
             flushInterval: 9999,
@@ -126,6 +129,7 @@ final class EventBufferTests: XCTestCase {
         let config    = RumConfig(
             endpoint: "https://example.com",
             apiKey: "key",
+            appName: "test-app",
             appVersion: "1.0.0",
             sampleRate: 1.0,
             flushInterval: 9999,
@@ -166,6 +170,7 @@ final class EventBufferTests: XCTestCase {
         let config = RumConfig(
             endpoint: "https://example.com",
             apiKey: "key",
+            appName: "test-app",
             appVersion: "1.0.0",
             sampleRate: 1.0,
             flushInterval: 9999,

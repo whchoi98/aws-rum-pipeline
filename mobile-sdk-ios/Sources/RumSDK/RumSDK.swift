@@ -7,6 +7,7 @@ import UIKit
 /// ```swift
 /// let config = RumConfig(endpoint: "https://api.example.com",
 ///                        apiKey: "your-api-key",
+///                        appName: "your-app",
 ///                        appVersion: "1.0.0")
 /// RumSDK.shared.configure(config: config)
 /// ```
@@ -84,6 +85,7 @@ public final class RumSDK {
             userId:     userId,
             deviceId:   deviceId,
             timestamp:  Int64(Date().timeIntervalSince1970 * 1000),
+            appName:    config.appName,
             appVersion: config.appVersion,
             eventType:  .action,
             eventName:  name,
@@ -112,6 +114,7 @@ public final class RumSDK {
         let sid = sessionId
         let uid = userId
         let did = deviceId
+        let app = config.appName
         let ver = config.appVersion
 
         // Crash Collector
@@ -119,6 +122,7 @@ public final class RumSDK {
             sessionId:  sid,
             userId:     uid,
             deviceId:   did,
+            appName:    app,
             appVersion: ver,
             deviceInfo: deviceInfo
         ) { [weak self] event in self?.enqueue(event) }
@@ -130,6 +134,7 @@ public final class RumSDK {
             sessionId:  sid,
             userId:     uid,
             deviceId:   did,
+            appName:    app,
             appVersion: ver,
             deviceInfo: deviceInfo
         ) { [weak self] event in self?.enqueue(event) }
@@ -140,6 +145,7 @@ public final class RumSDK {
             sessionId:  sid,
             userId:     uid,
             deviceId:   did,
+            appName:    app,
             appVersion: ver,
             deviceInfo: deviceInfo
         ) { [weak self] event in
@@ -154,6 +160,7 @@ public final class RumSDK {
             sessionId:  sid,
             userId:     uid,
             deviceId:   did,
+            appName:    app,
             appVersion: ver,
             deviceInfo: deviceInfo
         ) { [weak self] event in self?.enqueue(event) }
