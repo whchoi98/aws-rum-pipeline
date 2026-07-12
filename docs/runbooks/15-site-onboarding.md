@@ -59,6 +59,7 @@ RumSDK.init({
 ### 키↔사이트 매핑 대장
 | app_name | API 키 (앞 8자) | 도메인 | 발급일 | 담당 |
 |---|---|---|---|---|
+| llm-monitor | llm-moni | https://llm-monitor.whchoi.net | 2026-07-12 | whchoi |
 
 <p align="right"><a href="#-english">🇺🇸 English ↓</a></p>
 
@@ -118,5 +119,6 @@ Mobile: iOS `RumConfig(endpoint:apiKey:appName:appVersion:)`, Android `Config(en
 ### Key↔Site Mapping Ledger
 | app_name | API Key (first 8 chars) | Domain | Issued | Owner |
 |---|---|---|---|---|
+| llm-monitor | llm-moni | https://llm-monitor.whchoi.net | 2026-07-12 | whchoi |
 
 <p align="right"><a href="#-한국어">🇰🇷 한국어 ↑</a></p>
