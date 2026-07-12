@@ -1,9 +1,9 @@
 import type { RumConfig, RumEvent } from './config';
 import { EventBuffer } from './buffer';
 import { Transport } from './transport';
-import { generateId } from './utils/id';
 import { sanitizeAppName } from './utils/app-name';
 import { getBrowserContext } from './utils/context';
+import { getOrCreateDeviceId, SessionManager } from './utils/storage';
 import { ErrorCollector } from './collectors/error';
 import { NavigationCollector } from './collectors/navigation';
 import { WebVitalsCollector } from './collectors/web-vitals';
@@ -15,7 +15,7 @@ interface RumSDKInstance {
   buffer: EventBuffer;
   transport: Transport;
   collectors: { destroy(): void }[];
-  sessionId: string;
+  session: SessionManager;
   deviceId: string;
   userId: string;
   appName: string;
@@ -26,8 +26,9 @@ export class RumSDK {
     if (_instance) return;
     if (Math.random() > (config.sampleRate ?? 1.0)) return;
 
-    const sessionId = generateId();
-    const deviceId = generateId();
+    const session = new SessionManager();
+    const sessionId = session.current();
+    const deviceId = getOrCreateDeviceId();
     const appName = sanitizeAppName(config.appName);
     if (appName !== config.appName) {
       console.warn('[RumSDK] appName sanitized to', appName);
@@ -42,7 +43,7 @@ export class RumSDK {
 
     const collectorOpts = {
       sessionId, deviceId, appName, appVersion: config.appVersion,
-      onEvent: (e: RumEvent) => buffer.add(e),
+      onEvent: (e: RumEvent) => buffer.add({ ...e, session_id: session.current() }),
     };
 
     const collectors = [
@@ -58,7 +59,7 @@ export class RumSDK {
       }
     });
 
-    _instance = { buffer, transport, collectors, sessionId, deviceId, userId: 'anonymous', appName };
+    _instance = { buffer, transport, collectors, session, deviceId, appName, userId: 'anonymous' };
   }
 
   static destroy(): void {
@@ -76,7 +77,7 @@ export class RumSDK {
   static addCustomEvent(name: string, payload: object): void {
     if (!_instance) return;
     _instance.buffer.add({
-      session_id: _instance.sessionId, user_id: _instance.userId,
+      session_id: _instance.session.current(), user_id: _instance.userId,
       device_id: _instance.deviceId, app_name: _instance.appName,
       timestamp: Date.now(),
       platform: 'web', app_version: '', event_type: 'action',
