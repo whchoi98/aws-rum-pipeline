@@ -37,6 +37,13 @@ TDF = (
 )
 TPF = TDF + " AND ('${page}' = 'all' OR json_extract_scalar(context, '$.url') LIKE '%' || '${page}' || '%')"
 
+# 어제만 (KST) — 월 경계 안전 (year/month도 어제 기준으로 산출)
+YDF = (
+    f"{AF} AND year = CAST(year({KST_YESTERDAY}) AS VARCHAR) "
+    f"AND month = LPAD(CAST(month({KST_YESTERDAY}) AS VARCHAR), 2, '0') "
+    f"AND day = LPAD(CAST(day({KST_YESTERDAY}) AS VARCHAR), 2, '0')"
+)
+
 DWELL = "CAST(json_extract_scalar(payload, '$.duration_ms') AS DOUBLE)"
 
 # ─── 색상 팔레트 ───
@@ -352,6 +359,127 @@ sql_sess = (
 panels.append(p(80, "세션 탐색기 (최근 30개)", "table", 0, 73, 24, 9, sql_sess,
     description="세션별 상세 — 뷰/액션/에러/총 체류시간"))
 
+
+# ━━━ SECTION 10: 어제와 비교 ━━━
+panels.append(row(950, "🆚 어제와 비교 (KST)", 82))
+
+
+def delta_sql(metric_sql_today, metric_sql_yesterday):
+    return (
+        f"SELECT ROUND((t.v - y.v) * 100.0 / NULLIF(y.v, 0), 1) AS v "
+        f"FROM ({metric_sql_today}) t CROSS JOIN ({metric_sql_yesterday}) y"
+    )
+
+
+UP_GOOD = [{"value": None, "color": C["red"]}, {"value": 0, "color": C["green"]}]
+UP_BAD = [{"value": None, "color": C["green"]}, {"value": 0.1, "color": C["red"]}]
+
+panels.append(stat_thresh(90, "페이지뷰 증감 (%)", 0, 83, 6, 3,
+    delta_sql(f"SELECT COUNT(*) v FROM {TBL} WHERE event_name='page_view' AND {TDF}",
+              f"SELECT COUNT(*) v FROM {TBL} WHERE event_name='page_view' AND {YDF}"),
+    UP_GOOD, unit="percent", decimals=1))
+panels.append(stat_thresh(91, "세션 증감 (%)", 6, 83, 6, 3,
+    delta_sql(f"SELECT COUNT(DISTINCT session_id) v FROM {TBL} WHERE {TDF}",
+              f"SELECT COUNT(DISTINCT session_id) v FROM {TBL} WHERE {YDF}"),
+    UP_GOOD, unit="percent", decimals=1))
+panels.append(stat_thresh(92, "에러 증감 (건)", 12, 83, 6, 3,
+    f"SELECT (SELECT COUNT(*) FROM {TBL} WHERE event_type='error' AND {TDF}) - "
+    f"(SELECT COUNT(*) FROM {TBL} WHERE event_type='error' AND {YDF}) AS v",
+    UP_BAD))
+panels.append(stat_thresh(93, "평균 체류시간 증감 (%)", 18, 83, 6, 3,
+    delta_sql(f"SELECT AVG({DWELL}) v FROM {TBL} WHERE event_name='page_leave' AND {TDF}",
+              f"SELECT AVG({DWELL}) v FROM {TBL} WHERE event_name='page_leave' AND {YDF}"),
+    UP_GOOD, unit="percent", decimals=1))
+
+# ━━━ SECTION 11: 유입·참여 분석 ━━━
+panels.append(row(960, "🧭 유입·참여 분석", 86))
+
+panels.append(stat_thresh(100, "이탈률 (%)", 0, 87, 4, 3,
+    f"WITH s AS (SELECT session_id, SUM(CASE WHEN event_name='page_view' THEN 1 ELSE 0 END) pv "
+    f"FROM {TBL} WHERE {TPF} GROUP BY 1) "
+    f"SELECT ROUND(SUM(CASE WHEN pv = 1 THEN 1 ELSE 0 END) * 100.0 / NULLIF(SUM(CASE WHEN pv >= 1 THEN 1 ELSE 0 END), 0), 1) AS v FROM s",
+    [{"value": None, "color": C["green"]}, {"value": 50, "color": C["yellow"]}, {"value": 80, "color": C["red"]}],
+    unit="percent", decimals=1))
+panels.append(stat(101, "세션당 페이지뷰", 4, 87, 4, 3,
+    f"SELECT ROUND(CAST(SUM(CASE WHEN event_name='page_view' THEN 1 ELSE 0 END) AS DOUBLE) / NULLIF(COUNT(DISTINCT session_id), 0), 2) AS v "
+    f"FROM {TBL} WHERE {TPF}", C["blue"], decimals=2))
+panels.append(stat(102, "평균 세션 길이", 8, 87, 4, 3,
+    f"WITH s AS (SELECT session_id, (MAX(timestamp) - MIN(timestamp)) / 1000.0 d FROM {TBL} WHERE {TPF} GROUP BY 1) "
+    f"SELECT ROUND(AVG(d), 1) AS v FROM s", C["purple"], unit="s", decimals=1))
+panels.append(stat_thresh(103, "에러 경험 세션 (%)", 12, 87, 4, 3,
+    f"SELECT ROUND(COUNT(DISTINCT CASE WHEN event_type='error' THEN session_id END) * 100.0 / NULLIF(COUNT(DISTINCT session_id), 0), 1) AS v "
+    f"FROM {TBL} WHERE {TPF}",
+    [{"value": None, "color": C["green"]}, {"value": 5, "color": C["yellow"]}, {"value": 20, "color": C["red"]}],
+    unit="percent", decimals=1))
+panels.append(stat(104, "신규 방문자 (오늘)", 16, 87, 4, 3,
+    f"SELECT COUNT(*) AS v FROM (SELECT DISTINCT device_id FROM {TBL} WHERE {TDF}) t "
+    f"WHERE t.device_id NOT IN (SELECT DISTINCT device_id FROM {TBL} WHERE {AF} "
+    f"AND date_parse(year || month || day, '%Y%m%d') < {KST_TODAY})", C["green"]))
+panels.append(stat(105, "재방문 방문자 (오늘)", 20, 87, 4, 3,
+    f"SELECT COUNT(*) AS v FROM (SELECT DISTINCT device_id FROM {TBL} WHERE {TDF}) t "
+    f"WHERE t.device_id IN (SELECT DISTINCT device_id FROM {TBL} WHERE {AF} "
+    f"AND date_parse(year || month || day, '%Y%m%d') < {KST_TODAY})", C["indigo"]))
+
+sql_referrer = (
+    f"SELECT CASE WHEN COALESCE(json_extract_scalar(payload, '$.referrer'), '') = '' THEN '(직접 유입)' "
+    f"ELSE COALESCE(url_extract_host(json_extract_scalar(payload, '$.referrer')), '(기타)') END AS referrer, "
+    f"COUNT(*) AS pageviews FROM {TBL} WHERE event_name='page_view' AND {PF} GROUP BY 1 ORDER BY 2 DESC LIMIT 10"
+)
+panels.append(p(106, "유입 경로 Top 10 (referrer)", "barchart", 0, 90, 12, 7, sql_referrer,
+    fieldConfig={"defaults": {"color": {"mode": "palette-classic"}}},
+    options={"orientation": "horizontal", "barWidth": 0.6, "legend": {"displayMode": "hidden"}}))
+
+sql_landing = (
+    f"WITH f AS (SELECT session_id, json_extract_scalar(payload, '$.url') u, "
+    f"ROW_NUMBER() OVER (PARTITION BY session_id ORDER BY timestamp) rn "
+    f"FROM {TBL} WHERE event_name='page_view' AND {PF}) "
+    f"SELECT u AS landing_page, COUNT(*) AS sessions FROM f WHERE rn = 1 GROUP BY 1 ORDER BY 2 DESC LIMIT 10"
+)
+panels.append(p(107, "랜딩 페이지 Top 10 (세션 첫 진입)", "table", 12, 90, 12, 7, sql_landing))
+
+# ━━━ SECTION 12: 네트워크 & 성능 추이 ━━━
+panels.append(row(970, "📡 네트워크 & 성능 추이", 97))
+
+sql_lcp_hourly = (
+    f"SELECT hour AS h, ROUND(approx_percentile(CAST(json_extract_scalar(payload, '$.value') AS DOUBLE), 0.75)) AS lcp_p75 "
+    f"FROM {TBL} WHERE event_name='lcp' AND {PF} GROUP BY 1 ORDER BY 1"
+)
+panels.append(p(110, "시간별 LCP p75 (ms)", "barchart", 0, 98, 12, 5, sql_lcp_hourly,
+    fieldConfig={"defaults": {"unit": "ms", "color": {"mode": "fixed", "fixedColor": C["yellow"]}}},
+    options={"barWidth": 0.6, "legend": {"displayMode": "hidden"}}))
+
+sql_res_hourly = (
+    f"SELECT hour AS h, ROUND(approx_percentile(CAST(json_extract_scalar(payload, '$.duration') AS DOUBLE), 0.95)) AS p95_ms, "
+    f"ROUND(AVG(CAST(json_extract_scalar(payload, '$.duration') AS DOUBLE))) AS avg_ms "
+    f"FROM {TBL} WHERE event_type='resource' AND {PF} GROUP BY 1 ORDER BY 1"
+)
+panels.append(p(111, "시간별 API 응답시간 (avg/p95)", "barchart", 12, 98, 12, 5, sql_res_hourly,
+    fieldConfig={"defaults": {"unit": "ms", "color": {"mode": "fixed"}},
+        "overrides": [
+            {"matcher": {"id": "byName", "options": "p95_ms"}, "properties": [{"id": "color", "value": {"fixedColor": C["orange"], "mode": "fixed"}}]},
+            {"matcher": {"id": "byName", "options": "avg_ms"}, "properties": [{"id": "color", "value": {"fixedColor": C["teal"], "mode": "fixed"}}]},
+        ]},
+    options={"barWidth": 0.6, "legend": {"displayMode": "list", "placement": "bottom"}}))
+
+sql_conn = (
+    f"SELECT COALESCE(NULLIF(json_extract_scalar(context, '$.connection.type'), ''), 'unknown') AS type, "
+    f"COUNT(DISTINCT session_id) AS sessions FROM {TBL} WHERE {PF} GROUP BY 1 ORDER BY 2 DESC"
+)
+panels.append(p(112, "네트워크 유형별 세션", "piechart", 0, 103, 6, 5, sql_conn,
+    options={"pieType": "donut", "legend": {"displayMode": "table", "placement": "right", "values": ["value", "percent"]}}))
+
+panels.append(stat_thresh(113, "평균 RTT (ms)", 6, 103, 6, 5,
+    f"SELECT ROUND(AVG(CAST(json_extract_scalar(context, '$.connection.rtt') AS DOUBLE))) AS v "
+    f"FROM {TBL} WHERE json_extract_scalar(context, '$.connection.rtt') IS NOT NULL AND {PF}",
+    [{"value": None, "color": C["green"]}, {"value": 150, "color": C["yellow"]}, {"value": 300, "color": C["red"]}],
+    unit="ms"))
+
+sql_error_pages = (
+    f"SELECT json_extract_scalar(context, '$.url') AS page, COUNT(*) AS errors, "
+    f"COUNT(DISTINCT session_id) AS sessions "
+    f"FROM {TBL} WHERE event_type='error' AND {PF} GROUP BY 1 ORDER BY 2 DESC LIMIT 10"
+)
+panels.append(p(114, "에러 발생 페이지 Top 10", "table", 12, 103, 12, 5, sql_error_pages))
 
 # ──────────────────────────────────────────────────────────────
 dashboard = {
