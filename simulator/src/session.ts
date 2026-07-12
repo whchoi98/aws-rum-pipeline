@@ -4,6 +4,7 @@ export interface SessionContext {
   session_id: string;
   user_id: string;
   device_id: string;
+  app_name: string;
   platform: 'web' | 'ios' | 'android';
   app_version: string;
   context: {
@@ -20,6 +21,8 @@ const PLATFORMS: Array<{ platform: SessionContext['platform']; weight: number }>
   { platform: 'ios', weight: 0.25 },
   { platform: 'android', weight: 0.15 },
 ];
+
+const DEFAULT_APP_NAMES = ['site-a', 'site-b', 'site-c'];
 
 const WEB_OS = ['macOS', 'Windows', 'Linux'];
 const WEB_BROWSERS = ['Chrome', 'Firefox', 'Safari', 'Edge'];
@@ -43,13 +46,15 @@ function pick<T>(arr: T[]): T {
   return arr[Math.floor(Math.random() * arr.length)];
 }
 
-export function generateSession(appVersion = '2.1.0'): SessionContext {
+export function generateSession(appVersion = '2.1.0', appName?: string): SessionContext {
   const platform = pickPlatform();
+  const app = appName ?? pick(DEFAULT_APP_NAMES);
 
   if (platform === 'ios') {
     return {
       session_id: randomUUID(), device_id: randomUUID(),
       user_id: Math.random() < 0.3 ? 'anonymous' : `user_${randomUUID().slice(0, 8)}`,
+      app_name: app,
       platform, app_version: appVersion,
       context: {
         url: '', screen_name: pick(MOBILE_SCREENS),
@@ -63,6 +68,7 @@ export function generateSession(appVersion = '2.1.0'): SessionContext {
     return {
       session_id: randomUUID(), device_id: randomUUID(),
       user_id: Math.random() < 0.3 ? 'anonymous' : `user_${randomUUID().slice(0, 8)}`,
+      app_name: app,
       platform, app_version: appVersion,
       context: {
         url: '', screen_name: pick(MOBILE_SCREENS),
@@ -76,6 +82,7 @@ export function generateSession(appVersion = '2.1.0'): SessionContext {
   return {
     session_id: randomUUID(), device_id: randomUUID(),
     user_id: Math.random() < 0.3 ? 'anonymous' : `user_${randomUUID().slice(0, 8)}`,
+    app_name: app,
     platform, app_version: appVersion,
     context: {
       url: pick(WEB_PAGES),

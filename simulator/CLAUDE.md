@@ -30,6 +30,7 @@ docker build -t rum-simulator .      # 이미지 빌드
 # 실행 예시
 RUM_API_ENDPOINT=https://<api-id>.execute-api.ap-northeast-2.amazonaws.com \
 RUM_API_KEY=<key> \
+RUM_APP_NAMES=shop-web,shop-mobile,admin-panel \
 EVENTS_PER_BATCH=50 \
 CONCURRENT_SESSIONS=5 \
 npx tsx src/index.ts
@@ -37,6 +38,7 @@ npx tsx src/index.ts
 
 ### Rules
 - `RUM_API_ENDPOINT`, `RUM_API_KEY` 환경변수 필수
+- `RUM_APP_NAMES` 환경변수 선택 (쉼표 구분, 기본값: site-a,site-b,site-c)
 - 실제 SDK와 동일한 이벤트 스키마 사용
 - 동시 세션 수 (`CONCURRENT_SESSIONS`) 조절 가능
 - 프로덕션 엔드포인트 직접 사용 주의
@@ -70,6 +72,7 @@ docker build -t rum-simulator .      # Build image
 # Run example
 RUM_API_ENDPOINT=https://<api-id>.execute-api.ap-northeast-2.amazonaws.com \
 RUM_API_KEY=<key> \
+RUM_APP_NAMES=shop-web,shop-mobile,admin-panel \
 EVENTS_PER_BATCH=50 \
 CONCURRENT_SESSIONS=5 \
 npx tsx src/index.ts
@@ -77,6 +80,7 @@ npx tsx src/index.ts
 
 ### Rules
 - `RUM_API_ENDPOINT`, `RUM_API_KEY` environment variables are required
+- `RUM_APP_NAMES` environment variable is optional (comma-separated, defaults to: site-a,site-b,site-c)
 - Uses the same event schema as the actual SDK
 - Concurrent sessions (`CONCURRENT_SESSIONS`) are configurable
 - Use caution when targeting production endpoints directly

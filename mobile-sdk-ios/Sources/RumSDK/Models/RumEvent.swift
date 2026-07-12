@@ -10,6 +10,8 @@ public struct RumEvent: Codable {
     public let userId: String
     /// 디바이스 식별자 (UUID 문자열, 앱 재설치 시 갱신됨)
     public let deviceId: String
+    /// 사이트/앱 식별자 (멀티사이트 구분)
+    public let appName: String
     /// 이벤트 발생 시각 (Unix 밀리초, Int64)
     public let timestamp: Int64
     /// 플랫폼 식별자 (항상 "ios")
@@ -29,6 +31,7 @@ public struct RumEvent: Codable {
         case sessionId   = "session_id"
         case userId      = "user_id"
         case deviceId    = "device_id"
+        case appName     = "app_name"
         case timestamp
         case platform
         case appVersion  = "app_version"
@@ -43,6 +46,7 @@ public struct RumEvent: Codable {
         userId: String,
         deviceId: String,
         timestamp: Int64,
+        appName: String,
         platform: String = "ios",
         appVersion: String,
         eventType: RumEventType,
@@ -54,6 +58,7 @@ public struct RumEvent: Codable {
         self.userId     = userId
         self.deviceId   = deviceId
         self.timestamp  = timestamp
+        self.appName    = appName
         self.platform   = platform
         self.appVersion = appVersion
         self.eventType  = eventType

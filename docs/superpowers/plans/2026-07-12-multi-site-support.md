@@ -1531,7 +1531,7 @@ apiKeyId를 스탬핑, (c) 하이브리드.
 모바일: iOS `RumConfig(endpoint:apiKey:appName:appVersion:)`, Android `Config(endpoint=, apiKey=, appName=, appVersion=)`.
 
 ### 4. 검증
-- 10분 후 S3 확인: `aws s3 ls s3://rum-pipeline-raw-events/raw/app_name=shop-web/`
+- 10분 후 S3 확인: `aws s3 ls s3://rum-pipeline-data-lake-<account-id>/raw/app_name=shop-web/`
 - Athena: `SELECT COUNT(*) FROM rum_pipeline_db.rum_events WHERE app_name='shop-web' AND year='...' AND month='...' AND day='...'`
 - Grafana 대시보드 상단 `Site / App` 드롭다운에 새 app_name 표시 확인
 
@@ -1594,7 +1594,7 @@ Expected: `Done: sent=250 failed=0/5`
 
 - [ ] **Step 4: S3 파티션 확인 (Firehose 버퍼 60초+ 대기)**
 
-Run: `aws s3 ls s3://rum-pipeline-raw-events/raw/`
+Run: `aws s3 ls s3://rum-pipeline-data-lake-<account-id>/raw/`
 Expected: `PRE app_name=site-a/`, `PRE app_name=site-b/`, `PRE app_name=site-c/`
 
 - [ ] **Step 5: 파티션 복구 + Athena 검증**
@@ -1610,10 +1610,12 @@ GROUP BY app_name;
 
 Expected: site-a/b/c 3행, 각각 0보다 큰 카운트
 
+주의: 기존 raw/platform=... 레거시 오브젝트가 새 테이블 LOCATION(raw/) 안에 남아 있어 MSCK가 실패할 수 있다. MSCK를 수동 1회 실행해 결과를 확인하고, partition-repair Lambda 로그를 2사이클(30분) 관찰해 반복 실패가 없는지 확인한다. MSCK가 레거시 레이아웃 때문에 실패하면 레거시 오브젝트를 테이블 밖 프리픽스(예: raw-legacy/)로 이동한 뒤 재실행한다 (스펙 §6 컨틴전시: ALTER TABLE ADD PARTITION 전환).
+
 - [ ] **Step 6: Grafana + beacon 확인**
 
 - Grafana traffic-overview에서 `Site / App` 드롭다운으로 사이트 전환 시 수치 변화 확인
-- beacon 검증: `curl -X POST "https://<api-id>.execute-api.ap-northeast-2.amazonaws.com/v1/events/beacon?apiKey=<key>" -H 'Content-Type: application/json' -d '[]'` → 200 (401이 아님)
+- beacon 검증: `curl -X POST "https://<api-id>.execute-api.ap-northeast-2.amazonaws.com/v1/events/beacon?apiKey=<key>" -H 'Content-Type: application/json' -d '[]'` → 400 "Empty event list" 응답이면 성공 (인증 통과 후 본문 검증에서 거부된 것). 401이면 beacon 인증이 여전히 깨진 것.
 
 ---
 

@@ -30,6 +30,7 @@ class ANRCollector(
     private val sessionProvider: () -> String,
     private val userProvider: () -> String,
     private val deviceId: String,
+    private val appName: String,
     private val appVersion: String,
     private val contextProvider: () -> RumContext,
     private val anrThresholdMs: Long = 5_000L
@@ -72,6 +73,7 @@ class ANRCollector(
             sessionId = sessionProvider(),
             userId = userProvider(),
             deviceId = deviceId,
+            appName = appName,
             timestamp = System.currentTimeMillis(),
             appVersion = appVersion,
             eventType = "error",

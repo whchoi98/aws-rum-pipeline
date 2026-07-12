@@ -20,6 +20,7 @@ public final class ActionCollector {
     private let sessionId: String
     private let userId: String
     private let deviceId: String
+    private let appName: String
     private let appVersion: String
     private let deviceInfo: DeviceInfo
 
@@ -29,6 +30,7 @@ public final class ActionCollector {
     ///   - sessionId: 현재 세션 ID
     ///   - userId: 현재 사용자 ID
     ///   - deviceId: 디바이스 고유 ID
+    ///   - appName: 사이트/앱 식별자 (멀티사이트 구분)
     ///   - appVersion: 앱 버전 문자열
     ///   - deviceInfo: 디바이스 환경 정보 공급자
     ///   - onEvent: 탭 이벤트 생성 시 호출되는 콜백
@@ -36,6 +38,7 @@ public final class ActionCollector {
         sessionId: String,
         userId: String,
         deviceId: String,
+        appName: String,
         appVersion: String,
         deviceInfo: DeviceInfo,
         onEvent: @escaping (RumEvent) -> Void
@@ -43,6 +46,7 @@ public final class ActionCollector {
         self.sessionId  = sessionId
         self.userId     = userId
         self.deviceId   = deviceId
+        self.appName    = appName
         self.appVersion = appVersion
         self.deviceInfo = deviceInfo
         self.onEvent    = onEvent
@@ -111,6 +115,7 @@ public final class ActionCollector {
             userId:     userId,
             deviceId:   deviceId,
             timestamp:  Int64(Date().timeIntervalSince1970 * 1000),
+            appName:    appName,
             appVersion: appVersion,
             eventType:  .action,
             eventName:  .tap,

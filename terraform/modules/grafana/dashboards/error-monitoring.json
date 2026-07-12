@@ -36,7 +36,7 @@
       "targets": [
         {
           "datasource": { "type": "grafana-athena-datasource", "uid": "${datasource}" },
-          "rawSQL": "SELECT CAST(SUM(CASE WHEN event_type = 'error' THEN 1 ELSE 0 END) AS DOUBLE) * 100.0 / NULLIF(COUNT(*), 0) AS error_rate FROM rum_pipeline_db.rum_events WHERE year = '${__from:date:YYYY}' AND month = '${__from:date:MM}' AND day = '${__from:date:DD}'",
+          "rawSQL": "SELECT CAST(SUM(CASE WHEN event_type = 'error' THEN 1 ELSE 0 END) AS DOUBLE) * 100.0 / NULLIF(COUNT(*), 0) AS error_rate FROM rum_pipeline_db.rum_events WHERE year = '${__from:date:YYYY}' AND month = '${__from:date:MM}' AND day = '${__from:date:DD}' AND app_name IN (${app:singlequote})",
           "format": "table",
           "refId": "A"
         }
@@ -68,7 +68,7 @@
       "targets": [
         {
           "datasource": { "type": "grafana-athena-datasource", "uid": "${datasource}" },
-          "rawSQL": "SELECT COUNT(*) AS error_count FROM rum_pipeline_db.rum_events WHERE event_type = 'error' AND year = '${__from:date:YYYY}' AND month = '${__from:date:MM}' AND day = '${__from:date:DD}'",
+          "rawSQL": "SELECT COUNT(*) AS error_count FROM rum_pipeline_db.rum_events WHERE event_type = 'error' AND year = '${__from:date:YYYY}' AND month = '${__from:date:MM}' AND day = '${__from:date:DD}' AND app_name IN (${app:singlequote})",
           "format": "table",
           "refId": "A"
         }
@@ -89,7 +89,7 @@
       "targets": [
         {
           "datasource": { "type": "grafana-athena-datasource", "uid": "${datasource}" },
-          "rawSQL": "SELECT date_trunc('hour', from_unixtime(timestamp / 1000)) AS time, COUNT(*) AS errors FROM rum_pipeline_db.rum_events WHERE event_type = 'error' AND year = '${__from:date:YYYY}' AND month = '${__from:date:MM}' AND day = '${__from:date:DD}' GROUP BY 1 ORDER BY 1",
+          "rawSQL": "SELECT date_trunc('hour', from_unixtime(timestamp / 1000)) AS time, COUNT(*) AS errors FROM rum_pipeline_db.rum_events WHERE event_type = 'error' AND year = '${__from:date:YYYY}' AND month = '${__from:date:MM}' AND day = '${__from:date:DD}' AND app_name IN (${app:singlequote}) GROUP BY 1 ORDER BY 1",
           "format": "time_series",
           "timeColumns": ["time"],
           "refId": "A"
@@ -108,7 +108,7 @@
       "targets": [
         {
           "datasource": { "type": "grafana-athena-datasource", "uid": "${datasource}" },
-          "rawSQL": "SELECT event_name AS error_type, COUNT(*) AS count FROM rum_pipeline_db.rum_events WHERE event_type = 'error' AND year = '${__from:date:YYYY}' AND month = '${__from:date:MM}' AND day = '${__from:date:DD}' GROUP BY 1 ORDER BY 2 DESC",
+          "rawSQL": "SELECT event_name AS error_type, COUNT(*) AS count FROM rum_pipeline_db.rum_events WHERE event_type = 'error' AND year = '${__from:date:YYYY}' AND month = '${__from:date:MM}' AND day = '${__from:date:DD}' AND app_name IN (${app:singlequote}) GROUP BY 1 ORDER BY 2 DESC",
           "format": "table",
           "refId": "A"
         }
@@ -125,7 +125,7 @@
       "targets": [
         {
           "datasource": { "type": "grafana-athena-datasource", "uid": "${datasource}" },
-          "rawSQL": "SELECT json_extract_scalar(payload, '$.message') AS error_message, event_name AS error_type, COUNT(*) AS count FROM rum_pipeline_db.rum_events WHERE event_type = 'error' AND year = '${__from:date:YYYY}' AND month = '${__from:date:MM}' AND day = '${__from:date:DD}' GROUP BY 1, 2 ORDER BY 3 DESC LIMIT 10",
+          "rawSQL": "SELECT json_extract_scalar(payload, '$.message') AS error_message, event_name AS error_type, COUNT(*) AS count FROM rum_pipeline_db.rum_events WHERE event_type = 'error' AND year = '${__from:date:YYYY}' AND month = '${__from:date:MM}' AND day = '${__from:date:DD}' AND app_name IN (${app:singlequote}) GROUP BY 1, 2 ORDER BY 3 DESC LIMIT 10",
           "format": "table",
           "refId": "A"
         }
@@ -142,7 +142,7 @@
       "targets": [
         {
           "datasource": { "type": "grafana-athena-datasource", "uid": "${datasource}" },
-          "rawSQL": "SELECT from_unixtime(timestamp / 1000) AS time, event_name AS error_type, json_extract_scalar(payload, '$.message') AS message, json_extract_scalar(context, '$.url') AS url, platform FROM rum_pipeline_db.rum_events WHERE event_type = 'error' AND year = '${__from:date:YYYY}' AND month = '${__from:date:MM}' AND day = '${__from:date:DD}' ORDER BY timestamp DESC LIMIT 20",
+          "rawSQL": "SELECT from_unixtime(timestamp / 1000) AS time, event_name AS error_type, json_extract_scalar(payload, '$.message') AS message, json_extract_scalar(context, '$.url') AS url, platform FROM rum_pipeline_db.rum_events WHERE event_type = 'error' AND year = '${__from:date:YYYY}' AND month = '${__from:date:MM}' AND day = '${__from:date:DD}' AND app_name IN (${app:singlequote}) ORDER BY timestamp DESC LIMIT 20",
           "format": "table",
           "refId": "A"
         }
@@ -156,6 +156,17 @@
         "type": "datasource",
         "pluginId": "grafana-athena-datasource",
         "label": "Athena Data Source",
+        "hide": 0
+      },
+      {
+        "name": "app",
+        "type": "query",
+        "label": "Site / App",
+        "datasource": { "type": "grafana-athena-datasource", "uid": "${datasource}" },
+        "query": { "rawSQL": "SELECT DISTINCT app_name FROM rum_pipeline_db.rum_events ORDER BY 1" },
+        "refresh": 2,
+        "multi": true,
+        "includeAll": true,
         "hide": 0
       }
     ]

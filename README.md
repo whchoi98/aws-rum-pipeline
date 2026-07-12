@@ -111,6 +111,7 @@ import { RumSDK } from '@myorg/rum-sdk';
 RumSDK.init({
   endpoint: 'https://<api-id>.execute-api.ap-northeast-2.amazonaws.com',
   apiKey: 'your-api-key',
+  appName: 'your-app-name',
   appVersion: '1.0.0',
   sampleRate: 1.0,        // 0~1 (default 1.0 = 100%)
   flushInterval: 30000,   // batch interval (ms)
@@ -130,6 +131,7 @@ import RumSDK
 RumSDK.shared.configure(RumConfig(
     endpoint: "https://<api-id>.execute-api.ap-northeast-2.amazonaws.com",
     apiKey: "your-api-key",
+    appName: "your-app-name",
     appVersion: "2.1.0"
 ))
 RumSDK.shared.setUser(userId: "user-123")
@@ -145,6 +147,7 @@ import com.myorg.rum.Config
 RumSDK.init(context, Config(
     endpoint = "https://<api-id>.execute-api.ap-northeast-2.amazonaws.com",
     apiKey = "your-api-key",
+    appName = "your-app-name",
     appVersion = "2.1.0"
 ))
 RumSDK.setUser("user-123")
@@ -354,6 +357,7 @@ import { RumSDK } from '@myorg/rum-sdk';
 RumSDK.init({
   endpoint: 'https://<api-id>.execute-api.ap-northeast-2.amazonaws.com',
   apiKey: 'your-api-key',
+  appName: 'your-app-name',
   appVersion: '1.0.0',
   sampleRate: 1.0,        // 0~1 (기본 1.0 = 100%)
   flushInterval: 30000,   // 배치 전송 간격 (ms)
@@ -373,6 +377,7 @@ import RumSDK
 RumSDK.shared.configure(RumConfig(
     endpoint: "https://<api-id>.execute-api.ap-northeast-2.amazonaws.com",
     apiKey: "your-api-key",
+    appName: "your-app-name",
     appVersion: "2.1.0"
 ))
 RumSDK.shared.setUser(userId: "user-123")
@@ -388,6 +393,7 @@ import com.myorg.rum.Config
 RumSDK.init(context, Config(
     endpoint = "https://<api-id>.execute-api.ap-northeast-2.amazonaws.com",
     apiKey = "your-api-key",
+    appName = "your-app-name",
     appVersion = "2.1.0"
 ))
 RumSDK.setUser("user-123")

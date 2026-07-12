@@ -28,7 +28,7 @@ import java.util.UUID
  * 사용 방법:
  * ```kotlin
  * // Application.onCreate() 에서 초기화
- * RumSDK.init(this, Config(endpoint = "https://...", apiKey = "key", appVersion = "1.0.0"))
+ * RumSDK.init(this, Config(endpoint = "https://...", apiKey = "key", appName = "your-app", appVersion = "1.0.0"))
  *
  * // 사용자 설정
  * RumSDK.setUser("user_12345")
@@ -120,6 +120,7 @@ object RumSDK {
             sessionProvider = ::sessionId,
             userProvider = ::userId,
             deviceId = deviceId,
+            appName = cfg.appName,
             appVersion = cfg.appVersion,
             deviceContextProvider = deviceCtxProvider,
             connectionContextProvider = connCtxProvider
@@ -131,6 +132,7 @@ object RumSDK {
             sessionProvider = ::sessionId,
             userProvider = ::userId,
             deviceId = deviceId,
+            appName = cfg.appName,
             appVersion = cfg.appVersion,
             deviceContextProvider = deviceCtxProvider,
             connectionContextProvider = connCtxProvider
@@ -141,6 +143,7 @@ object RumSDK {
             sessionProvider = ::sessionId,
             userProvider = ::userId,
             deviceId = deviceId,
+            appName = cfg.appName,
             appVersion = cfg.appVersion,
             screenNameProvider = { screenCollector?.currentScreenName ?: "" },
             contextProvider = rumCtxProvider
@@ -151,6 +154,7 @@ object RumSDK {
             sessionProvider = ::sessionId,
             userProvider = ::userId,
             deviceId = deviceId,
+            appName = cfg.appName,
             appVersion = cfg.appVersion,
             contextProvider = rumCtxProvider
         ).also { it.start() }
@@ -161,6 +165,7 @@ object RumSDK {
             sessionProvider = ::sessionId,
             userProvider = ::userId,
             deviceId = deviceId,
+            appName = cfg.appName,
             appVersion = cfg.appVersion,
             screenNameProvider = { screenCollector?.currentScreenName ?: "" },
             deviceContextProvider = deviceCtxProvider,
@@ -218,6 +223,7 @@ object RumSDK {
             sessionId = sessionId,
             userId = userId,
             deviceId = deviceId,
+            appName = cfg.appName,
             timestamp = System.currentTimeMillis(),
             appVersion = cfg.appVersion,
             eventType = eventType,

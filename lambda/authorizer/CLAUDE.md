@@ -30,7 +30,7 @@ cd lambda/authorizer && python3 -m pytest test_handler.py -v
 - SSM 값은 쉼표로 구분된 API 키 문자열 (예: `key1,key2,key3`)
 - 인메모리 캐시 TTL 300초 -- SSM 호출 비용 및 지연 최소화
 - SSM 호출 실패 시 `{"isAuthorized": false}` 반환 (fail-closed)
-- 빈 키 또는 누락된 헤더는 즉시 거부 (SSM 조회 없음)
+- 헤더 x-api-key 우선, 없으면 쿼리스트링 apiKey (beacon 경로) — 둘 다 없으면 즉시 거부 (SSM 조회 없음)
 - IAM: `ssm:GetParameter` 권한 필요 (해당 파라미터 ARN에 대해)
 - 응답 형식은 API Gateway HTTP API v2 Authorizer 페이로드 포맷
 
@@ -63,7 +63,7 @@ cd lambda/authorizer && python3 -m pytest test_handler.py -v
 - SSM value is a comma-separated string of API keys (e.g., `key1,key2,key3`)
 - In-memory cache TTL is 300 seconds -- minimizes SSM call cost and latency
 - SSM call failure returns `{"isAuthorized": false}` (fail-closed design)
-- Empty or missing key header is rejected immediately (no SSM lookup)
+- Header `x-api-key` takes priority; falls back to query string `apiKey` (beacon route) — rejected immediately if both are missing (no SSM lookup)
 - IAM: requires `ssm:GetParameter` permission on the target parameter ARN
 - Response format follows API Gateway HTTP API v2 Authorizer payload format
 

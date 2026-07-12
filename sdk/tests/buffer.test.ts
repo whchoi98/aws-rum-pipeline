@@ -3,7 +3,7 @@ import { EventBuffer } from '../src/buffer';
 import type { RumEvent } from '../src/config';
 
 const makeEvent = (n = 0): RumEvent => ({
-  session_id: `s${n}`, user_id: 'anon', device_id: 'd1',
+  session_id: `s${n}`, user_id: 'anon', device_id: 'd1', app_name: 'test-app',
   timestamp: Date.now(), platform: 'web', app_version: '1.0.0',
   event_type: 'action', event_name: 'click', payload: {},
   context: { url: '/', device: { os: 'macOS', browser: 'Chrome' }, connection: { type: '4g', rtt: 50 } },

@@ -31,7 +31,7 @@ export class Transport {
 
   sendBeacon(events: RumEvent[], endpoint: string, apiKey: string): boolean {
     const blob = new Blob([JSON.stringify(events)], { type: 'application/json' });
-    return navigator.sendBeacon(`${endpoint}/v1/events?apiKey=${apiKey}`, blob);
+    return navigator.sendBeacon(`${endpoint}/v1/events/beacon?apiKey=${apiKey}`, blob);
   }
 }
 

@@ -22,6 +22,7 @@ class TransportTest {
     private val config = Config(
         endpoint = "https://api.example.com",
         apiKey = "secret-api-key",
+        appName = "test-app",
         appVersion = "2.1.0"
     )
 
@@ -57,6 +58,7 @@ class TransportTest {
             sessionId = "sess-abc",
             userId = "user_123",
             deviceId = "dev-xyz",
+            appName = "test-app",
             timestamp = 1712000000000L,
             platform = "android",
             appVersion = "2.1.0",
@@ -87,6 +89,7 @@ class TransportTest {
         sessionId = "sess-001",
         userId = "anonymous",
         deviceId = "dev-001",
+        appName = "test-app",
         timestamp = System.currentTimeMillis(),
         appVersion = "1.0.0",
         eventType = "action",

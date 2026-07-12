@@ -32,12 +32,19 @@ def _get_valid_keys():
     return keys
 
 
+def _extract_api_key(event):
+    """헤더 x-api-key 우선, 없으면 쿼리스트링 apiKey (beacon 경로용)."""
+    api_key = event.get("headers", {}).get("x-api-key", "")
+    if api_key:
+        return api_key
+    return (event.get("queryStringParameters") or {}).get("apiKey", "")
+
+
 def handler(event, context):
-    headers = event.get("headers", {})
-    api_key = headers.get("x-api-key", "")
+    api_key = _extract_api_key(event)
 
     if not api_key:
-        logger.info("Denied: missing x-api-key header")
+        logger.info("Denied: missing api key (header/query)")
         return {"isAuthorized": False}
 
     try:

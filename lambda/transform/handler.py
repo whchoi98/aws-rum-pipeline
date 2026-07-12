@@ -2,9 +2,24 @@
 
 import json
 import base64
+import re
 from datetime import datetime, timezone
 
 REQUIRED_FIELDS = ["session_id", "timestamp", "platform", "event_type", "event_name"]
+
+APP_NAME_PATTERN = re.compile(r"[^a-z0-9-]")
+
+
+def _sanitize_app_name(value):
+    """app_name sanitize — SDK의 sanitizeAppName과 동일 의미.
+
+    소문자화 → 허용 외 문자 '-' 치환 → 64자 절단 → 빈 값이면 'unknown'.
+    문자열이 아니면 'unknown'.
+    """
+    if not isinstance(value, str):
+        return "unknown"
+    cleaned = APP_NAME_PATTERN.sub("-", value.lower())[:64]
+    return cleaned if cleaned else "unknown"
 
 
 def handler(event, context):
@@ -35,6 +50,9 @@ def handler(event, context):
             else:
                 dt = datetime.fromisoformat(str(ts))
 
+            # 멀티사이트: app_name sanitize 및 기본값 주입
+            data["app_name"] = _sanitize_app_name(data.get("app_name", ""))
+
             # Strip PII — remove IP addresses
             data.pop("ip", None)
             ctx = data.get("context")
@@ -58,6 +76,7 @@ def handler(event, context):
                     "data": encoded,
                     "metadata": {
                         "partitionKeys": {
+                            "app_name": data["app_name"],
                             "platform": data["platform"],
                             "year": dt.strftime("%Y"),
                             "month": dt.strftime("%m"),

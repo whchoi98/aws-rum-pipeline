@@ -26,6 +26,7 @@ class ScreenCollector(
     private val sessionProvider: () -> String,
     private val userProvider: () -> String,
     private val deviceId: String,
+    private val appName: String,
     private val appVersion: String,
     private val deviceContextProvider: () -> DeviceContext,
     private val connectionContextProvider: () -> ConnectionContext
@@ -80,6 +81,7 @@ class ScreenCollector(
                 sessionId = sessionProvider(),
                 userId = userProvider(),
                 deviceId = deviceId,
+                appName = appName,
                 timestamp = now,
                 appVersion = appVersion,
                 eventType = "navigation",

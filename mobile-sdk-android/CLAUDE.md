@@ -15,7 +15,7 @@ Android용 RUM SDK (Kotlin, Gradle).
 - `rum-sdk/src/main/kotlin/com/myorg/rum/RumSDK.kt` — SDK 진입점. 초기화, 설정, 공개 API
 - `rum-sdk/src/main/kotlin/com/myorg/rum/collectors/` — 이벤트 수집기 (화면뷰, 에러, 사용자 액션 등)
 - `rum-sdk/src/main/kotlin/com/myorg/rum/models/` — RUM 이벤트 데이터 모델 (data class + kotlinx.serialization)
-- `rum-sdk/src/test/` — 단위 테스트 (JUnit5 + MockK)
+- `rum-sdk/src/test/` — 단위 테스트 (JUnit4)
 - `build.gradle.kts` — Gradle 빌드 설정
 
 ### Key Commands
@@ -48,7 +48,7 @@ Collects RUM events using the same event schema as the browser SDK and sends the
 - `rum-sdk/src/main/kotlin/com/myorg/rum/RumSDK.kt` — SDK entry point. Initialization, configuration, public API
 - `rum-sdk/src/main/kotlin/com/myorg/rum/collectors/` — Event collectors (screen views, errors, user actions, etc.)
 - `rum-sdk/src/main/kotlin/com/myorg/rum/models/` — RUM event data models (data class + kotlinx.serialization)
-- `rum-sdk/src/test/` — Unit tests (JUnit5 + MockK)
+- `rum-sdk/src/test/` — Unit tests (JUnit4)
 - `build.gradle.kts` — Gradle build configuration
 
 ### Key Commands

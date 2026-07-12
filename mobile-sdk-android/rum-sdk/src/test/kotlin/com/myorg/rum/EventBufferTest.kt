@@ -36,6 +36,7 @@ class EventBufferTest {
         config = Config(
             endpoint = "https://test.example.com",
             apiKey = "test-key",
+            appName = "test-app",
             appVersion = "1.0.0",
             flushIntervalMs = 5_000L,
             maxBatchSize = 3
@@ -126,6 +127,7 @@ class EventBufferTest {
         sessionId = "sess-001",
         userId = "anonymous",
         deviceId = "dev-001",
+        appName = "test-app",
         timestamp = System.currentTimeMillis(),
         appVersion = "1.0.0",
         eventType = "action",
@@ -137,6 +139,7 @@ class EventBufferTest {
         Config(
             endpoint = "https://test.example.com",
             apiKey = "test-key",
+            appName = "test-app",
             appVersion = "1.0.0"
         )
     ) {

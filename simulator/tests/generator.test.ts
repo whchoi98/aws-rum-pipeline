@@ -33,4 +33,17 @@ describe('generateEvents', () => {
       expect(e).toHaveProperty('payload');
     }
   });
+
+  it('모든 이벤트에 세션의 app_name이 포함된다', () => {
+    const session = generateSession('2.1.0', 'shop-web');
+    const events = generateEvents(session, 10, scenarios.normal);
+    for (const e of events) {
+      expect(e.app_name).toBe('shop-web');
+    }
+  });
+
+  it('app_name 미지정 시 site-a/b/c 중 하나가 선택된다', () => {
+    const session = generateSession();
+    expect(['site-a', 'site-b', 'site-c']).toContain(session.app_name);
+  });
 });

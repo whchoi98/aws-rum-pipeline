@@ -72,6 +72,7 @@ SYSTEM_PROMPT = """당신은 RUM (Real User Monitoring) 데이터 분석 전문�
   - $.connection.type, $.connection.rtt
 
 파티션 컬럼 (비용 절감 위해 반드시 WHERE에 포함):
+- app_name: 사이트/앱 식별자 (예: 'shop-web') — 사이트별 분석 시 WHERE app_name = '...' 필수, 전체 사이트 대상이면 생략 가능
 - platform: 'web' | 'ios' | 'android'
 - year, month, day, hour (모두 string)
 
@@ -102,6 +103,7 @@ SYSTEM_PROMPT = """당신은 RUM (Real User Monitoring) 데이터 분석 전문�
 | 성능 분석 | approx_percentile for LCP/CLS/INP, GROUP BY page |
 | 에러 분석 | WHERE event_type='error', GROUP BY message → CloudWatch 로그 교차 분석 |
 | 플랫폼 비교 | GROUP BY platform |
+| 사이트 비교 | GROUP BY app_name (파티션 컬럼) |
 | 일간 비교 | day='오늘' vs day='어제' |
 | 사용자 분석 | DISTINCT user_id, session patterns |
 | 인프라 상태 | describe_alarms → 활성 알람 확인 |

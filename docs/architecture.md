@@ -24,10 +24,11 @@ Bedrock AgentCore 기반 AI 에이전트가 RUM 데이터를 분석.
 - **mobile-sdk-android/** — Android RUM SDK (Kotlin 1.9+, Gradle). minSdk 26 지원. 브라우저 SDK와 동일한 이벤트 스키마.
 - **terraform/modules/api-gateway/** — HTTP API Gateway. `POST /v1/events`, `POST /v1/events/beacon` 엔드포인트. Lambda Authorizer 연결.
 - **lambda/authorizer/** — JWT/API Key 검증 Lambda Authorizer. 인증 실패 시 403.
+  - `POST /v1/events/beacon`은 헤더 대신 쿼리스트링 `?apiKey=`만 검증하는 전용 authorizer(`api_key_beacon`)를 사용 (sendBeacon은 커스텀 헤더를 보낼 수 없음).
 - **lambda/ingest/** — HTTP 요청을 Kinesis Firehose로 포워딩하는 브리지 Lambda.
 
 ### Storage Layer
-- **terraform/modules/firehose/** — Kinesis Data Firehose. 동적 파티셔닝(platform/year/month/day/hour) + JSON→Parquet 변환. Transform Lambda 연결.
+- **terraform/modules/firehose/** — Kinesis Data Firehose. 동적 파티셔닝(app_name/platform/year/month/day/hour) + JSON→Parquet 변환. Transform Lambda 연결.
 - **terraform/modules/s3-data-lake/** — 단일 S3 데이터 레이크 버킷. `raw/`, `aggregated/`, `athena-results/`, `errors/` 프리픽스. KMS 암호화, 생명주기 관리.
 
 ### Processing Layer
@@ -112,8 +113,8 @@ Bedrock AgentCore 기반 AI 에이전트가 RUM 데이터를 분석.
 │  ┌───────────────────────────────────────┐    ┌────────────────────────────┐    │
 │  │          S3 Data Lake                 │    │      Glue Catalog          │    │
 │  │                                       │    │                            │    │
-│  │  raw/platform=web/year/month/day/hour │    │  DB: rum_pipeline_db       │    │
-│  │  aggregated/hourly/                   │    │  ├─ rum_events             │    │
+│  │  raw/app_name=<site>/platform=<p>/    │    │  DB: rum_pipeline_db       │    │
+│  │      year/month/day/hour              │    │  ├─ rum_events             │    │
 │  │  aggregated/daily/                    │    │  ├─ rum_hourly_metrics     │    │
 │  │  athena-results/                      │    │  └─ rum_daily_summary      │    │
 │  │  errors/                              │    │                            │    │
@@ -236,31 +237,31 @@ Bedrock AgentCore 기반 AI 에이전트가 RUM 데이터를 분석.
 └─────────────────────────────────────┬───────────────────────────────────────┘
                                       │
                                       ▼
-┌─────────────────────────────────────────────────────────────────────────────┐
-│ 2. 변환 + 저장                                                               │
-│                                                                             │
-│  Kinesis Firehose                                                           │
-│    │                                                                        │
-│    ├─ Lambda Transform (JSON 정규화, 스키마 검증, PII 제거)                    │
-│    │    → 파티션 키 생성: platform, year, month, day, hour                    │
-│    │    → JSON → Parquet 변환                                                │
-│    │                                                                        │
-│    ├─ 성공 → S3: raw/platform=web/year=2026/month=04/day=09/hour=10/        │
-│    └─ 실패 → S3: errors/year=2026/month=04/day=09/hour=10/{error-type}/     │
-│                                                                             │
-│  S3 Data Lake (단일 버킷, KMS 암호화)                                         │
-│    ├── raw/           ← Firehose 출력 (Parquet)                              │
-│    ├── aggregated/    ← 집계 데이터 (hourly/, daily/)                         │
-│    ├── athena-results/← Athena 쿼리 결과                                     │
-│    └── errors/        ← Firehose 변환 실패 레코드                             │
-└─────────────────────────────────────┬───────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────────────────────────┐
+│ 2. 변환 + 저장                                                                       │
+│                                                                                     │
+│  Kinesis Firehose                                                                   │
+│    │                                                                                │
+│    ├─ Lambda Transform (JSON 정규화, 스키마 검증, PII 제거)                            │
+│    │    → 파티션 키 생성: app_name, platform, year, month, day, hour                  │
+│    │    → JSON → Parquet 변환                                                        │
+│    │                                                                                │
+│    ├─ 성공 → S3: raw/app_name=<site>/platform=web/year=2026/month=04/day=09/hour=10/│
+│    └─ 실패 → S3: errors/year=2026/month=04/day=09/hour=10/{error-type}/             │
+│                                                                                     │
+│  S3 Data Lake (단일 버킷, KMS 암호화)                                                 │
+│    ├── raw/           ← Firehose 출력 (Parquet)                                      │
+│    ├── aggregated/    ← 집계 데이터 (hourly/, daily/)                                 │
+│    ├── athena-results/← Athena 쿼리 결과                                             │
+│    └── errors/        ← Firehose 변환 실패 레코드                                     │
+└─────────────────────────────────────┬───────────────────────────────────────────────┘
                                       │
                                       ▼
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │ 3. 카탈로그 + 파티션                                                          │
 │                                                                             │
 │  Glue Catalog (rum_pipeline_db)                                             │
-│    ├── rum_events          ← S3 raw/ (5개 파티션 키)                         │
+│    ├── rum_events          ← S3 raw/ (6개 파티션 키)                         │
 │    ├── rum_hourly_metrics  ← S3 aggregated/hourly/                          │
 │    └── rum_daily_summary   ← S3 aggregated/daily/                           │
 │                                                                             │
@@ -446,6 +447,7 @@ CDK 명령: `cd cdk && npx cdk synth / deploy / diff`
 - EC2 proxy.py → AgentCore Runtime invoke API로 에이전트 호출 (route.ts는 SSE 프록시만, 코드 중복 제거)
 - MCP Gateway로 Athena만 연결, 나머지 7개 도구는 agent.py에서 boto3 직접 호출 (비동기 쿼리만 Lambda 캡슐화)
 - AgentCore Runtime 컨테이너로 agent.py 배포, ECR 이미지 버전 관리로 무중단 업데이트
+- 멀티사이트 구분을 위해 `app_name`을 Glue 파티션 키로만 도입 (컬럼 아님) — 사이트별 쿼리 프루닝으로 Athena 비용 절감 ([ADR-008](decisions/ADR-008-multi-site-app-name-partition.md) 참고)
 
 <p align="right"><a href="#-english">🇺🇸 English ↓</a></p>
 
@@ -468,10 +470,11 @@ A Bedrock AgentCore-based AI agent analyzes the RUM data.
 - **mobile-sdk-android/** — Android RUM SDK (Kotlin 1.9+, Gradle). Supports minSdk 26. Same event schema as the browser SDK.
 - **terraform/modules/api-gateway/** — HTTP API Gateway. `POST /v1/events`, `POST /v1/events/beacon` endpoints. Connected to Lambda Authorizer.
 - **lambda/authorizer/** — JWT/API Key validation Lambda Authorizer. Returns 403 on authentication failure.
+  - `POST /v1/events/beacon` uses a dedicated authorizer (`api_key_beacon`) that validates only the query string `?apiKey=` instead of a header (sendBeacon cannot send custom headers).
 - **lambda/ingest/** — Bridge Lambda that forwards HTTP requests to Kinesis Firehose.
 
 ### Storage Layer
-- **terraform/modules/firehose/** — Kinesis Data Firehose. Dynamic partitioning (platform/year/month/day/hour) + JSON→Parquet conversion. Transform Lambda integration.
+- **terraform/modules/firehose/** — Kinesis Data Firehose. Dynamic partitioning (app_name/platform/year/month/day/hour) + JSON→Parquet conversion. Transform Lambda integration.
 - **terraform/modules/s3-data-lake/** — Single S3 data lake bucket. `raw/`, `aggregated/`, `athena-results/`, `errors/` prefixes. KMS encryption, lifecycle management.
 
 ### Processing Layer
@@ -556,8 +559,8 @@ A Bedrock AgentCore-based AI agent analyzes the RUM data.
 │  ┌───────────────────────────────────────┐    ┌────────────────────────────┐    │
 │  │          S3 Data Lake                 │    │      Glue Catalog          │    │
 │  │                                       │    │                            │    │
-│  │  raw/platform=web/year/month/day/hour │    │  DB: rum_pipeline_db       │    │
-│  │  aggregated/hourly/                   │    │  ├─ rum_events             │    │
+│  │  raw/app_name=<site>/platform=<p>/    │    │  DB: rum_pipeline_db       │    │
+│  │      year/month/day/hour              │    │  ├─ rum_events             │    │
 │  │  aggregated/daily/                    │    │  ├─ rum_hourly_metrics     │    │
 │  │  athena-results/                      │    │  └─ rum_daily_summary      │    │
 │  │  errors/                              │    │                            │    │
@@ -681,31 +684,31 @@ A Bedrock AgentCore-based AI agent analyzes the RUM data.
 └─────────────────────────────────────┬───────────────────────────────────────┘
                                       │
                                       ▼
-┌─────────────────────────────────────────────────────────────────────────────┐
-│ 2. Transform + Storage                                                      │
-│                                                                             │
-│  Kinesis Firehose                                                           │
-│    │                                                                        │
-│    ├─ Lambda Transform (JSON normalize, schema validate, PII removal)      │
-│    │    → Partition keys: platform, year, month, day, hour                  │
-│    │    → JSON → Parquet conversion                                         │
-│    │                                                                        │
-│    ├─ Success → S3: raw/platform=web/year=2026/month=04/day=09/hour=10/    │
-│    └─ Failure → S3: errors/year=2026/month=04/day=09/hour=10/{error-type}/ │
-│                                                                             │
-│  S3 Data Lake (single bucket, KMS encrypted)                                │
-│    ├── raw/           ← Firehose output (Parquet)                           │
-│    ├── aggregated/    ← Aggregated data (hourly/, daily/)                   │
-│    ├── athena-results/← Athena query results                                │
-│    └── errors/        ← Firehose transform failure records                  │
-└─────────────────────────────────────┬───────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────────────────────────────────┐
+│ 2. Transform + Storage                                                                      │
+│                                                                                             │
+│  Kinesis Firehose                                                                           │
+│    │                                                                                        │
+│    ├─ Lambda Transform (JSON normalize, schema validate, PII removal)                      │
+│    │    → Partition keys: app_name, platform, year, month, day, hour                        │
+│    │    → JSON → Parquet conversion                                                         │
+│    │                                                                                        │
+│    ├─ Success → S3: raw/app_name=<site>/platform=web/year=2026/month=04/day=09/hour=10/    │
+│    └─ Failure → S3: errors/year=2026/month=04/day=09/hour=10/{error-type}/                 │
+│                                                                                             │
+│  S3 Data Lake (single bucket, KMS encrypted)                                                │
+│    ├── raw/           ← Firehose output (Parquet)                                           │
+│    ├── aggregated/    ← Aggregated data (hourly/, daily/)                                   │
+│    ├── athena-results/← Athena query results                                                │
+│    └── errors/        ← Firehose transform failure records                                  │
+└─────────────────────────────────────┬───────────────────────────────────────────────────────┘
                                       │
                                       ▼
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │ 3. Catalog + Partitions                                                     │
 │                                                                             │
 │  Glue Catalog (rum_pipeline_db)                                             │
-│    ├── rum_events          ← S3 raw/ (5 partition keys)                    │
+│    ├── rum_events          ← S3 raw/ (6 partition keys)                    │
 │    ├── rum_hourly_metrics  ← S3 aggregated/hourly/                          │
 │    └── rum_daily_summary   ← S3 aggregated/daily/                           │
 │                                                                             │
@@ -892,5 +895,6 @@ CDK commands: `cd cdk && npx cdk synth / deploy / diff`
 - EC2 proxy.py → AgentCore Runtime invoke API for agent calls (route.ts is SSE proxy only, eliminates code duplication)
 - MCP Gateway connects only Athena; remaining 7 tools use boto3 direct calls (only async queries need Lambda encapsulation)
 - AgentCore Runtime container deployment with ECR image versioning for zero-downtime updates
+- Introduced `app_name` as a Glue partition key only (not a column) for multi-site separation — per-site query pruning reduces Athena cost (see [ADR-008](decisions/ADR-008-multi-site-app-name-partition.md))
 
 <p align="right"><a href="#-한국어">🇰🇷 한국어 ↑</a></p>

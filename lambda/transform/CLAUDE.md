@@ -30,7 +30,8 @@ cd lambda/transform && python3 -m pytest test_handler.py -v
 - 필수 필드: `session_id`, `timestamp`, `platform`, `event_type`, `event_name` -- 누락 시 `ProcessingFailed`
 - PII 제거: 루트 및 `context` 내 `ip` 필드 자동 삭제
 - 타임스탬프 처리: epoch 밀리초(int/float) 및 ISO 8601 문자열 모두 지원
-- 파티션 키: `platform`, `year`, `month`, `day`, `hour` (UTC 기준)
+- 파티션 키: `app_name`, `platform`, `year`, `month`, `day`, `hour` (UTC 기준)
+- `app_name`은 sanitize 후 사용하며 누락 시 `'unknown'` 주입 (거부하지 않음)
 - `payload`와 `context` 필드가 dict인 경우 JSON 문자열로 직렬화 (Parquet 호환)
 - 각 레코드는 독립적으로 처리 -- 한 레코드 실패가 다른 레코드에 영향 없음
 - JSON 파싱 오류, 키 누락, 타입 오류 모두 `ProcessingFailed`로 처리
@@ -65,7 +66,8 @@ cd lambda/transform && python3 -m pytest test_handler.py -v
 - Required fields: `session_id`, `timestamp`, `platform`, `event_type`, `event_name` -- missing fields yield `ProcessingFailed`
 - PII stripping: automatically removes `ip` field from root and `context`
 - Timestamp handling: supports both epoch milliseconds (int/float) and ISO 8601 strings
-- Partition keys: `platform`, `year`, `month`, `day`, `hour` (UTC-based)
+- Partition keys: `app_name`, `platform`, `year`, `month`, `day`, `hour` (UTC-based)
+- `app_name` is sanitized; missing values default to `'unknown'` (never rejected)
 - `payload` and `context` fields are serialized to JSON strings if they are dicts (Parquet compatibility)
 - Each record is processed independently -- one record failure does not affect others
 - JSON parse errors, missing keys, and type errors all result in `ProcessingFailed`

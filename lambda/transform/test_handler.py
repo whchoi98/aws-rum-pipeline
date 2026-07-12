@@ -118,3 +118,45 @@ class TestBatchProcessing:
         results_map = {r["recordId"]: r["result"] for r in result["records"]}
         assert results_map["rec-good"] == "Ok"
         assert results_map["rec-bad"] == "ProcessingFailed"
+
+
+class TestAppName:
+    def test_app_name_becomes_partition_key(self):
+        from handler import handler
+
+        event_data = {**VALID_EVENT, "app_name": "shop-web"}
+        result = handler({"records": [_make_record(event_data)]}, None)
+        keys = result["records"][0]["metadata"]["partitionKeys"]
+        assert keys["app_name"] == "shop-web"
+
+    def test_missing_app_name_defaults_to_unknown(self):
+        from handler import handler
+
+        result = handler({"records": [_make_record(VALID_EVENT)]}, None)
+        rec = result["records"][0]
+        assert rec["result"] == "Ok"  # 거부하지 않는다
+        assert rec["metadata"]["partitionKeys"]["app_name"] == "unknown"
+
+    def test_app_name_is_sanitized(self):
+        from handler import handler
+
+        event_data = {**VALID_EVENT, "app_name": "Shop Web!"}
+        result = handler({"records": [_make_record(event_data)]}, None)
+        keys = result["records"][0]["metadata"]["partitionKeys"]
+        assert keys["app_name"] == "shop-web-"
+
+    def test_app_name_truncated_to_64(self):
+        from handler import handler
+
+        event_data = {**VALID_EVENT, "app_name": "a" * 80}
+        result = handler({"records": [_make_record(event_data)]}, None)
+        keys = result["records"][0]["metadata"]["partitionKeys"]
+        assert keys["app_name"] == "a" * 64
+
+    def test_non_string_app_name_defaults_to_unknown(self):
+        from handler import handler
+
+        event_data = {**VALID_EVENT, "app_name": 123}
+        result = handler({"records": [_make_record(event_data)]}, None)
+        keys = result["records"][0]["metadata"]["partitionKeys"]
+        assert keys["app_name"] == "unknown"

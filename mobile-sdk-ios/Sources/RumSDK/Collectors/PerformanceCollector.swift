@@ -22,6 +22,7 @@ public final class PerformanceCollector {
     private let sessionId: String
     private let userId: String
     private let deviceId: String
+    private let appName: String
     private let appVersion: String
     private let deviceInfo: DeviceInfo
 
@@ -34,6 +35,7 @@ public final class PerformanceCollector {
     ///   - sessionId: 현재 세션 ID
     ///   - userId: 현재 사용자 ID
     ///   - deviceId: 디바이스 고유 ID
+    ///   - appName: 사이트/앱 식별자 (멀티사이트 구분)
     ///   - appVersion: 앱 버전 문자열
     ///   - deviceInfo: 디바이스 환경 정보 공급자
     ///   - onEvent: 성능 이벤트 생성 시 호출되는 콜백
@@ -41,6 +43,7 @@ public final class PerformanceCollector {
         sessionId: String,
         userId: String,
         deviceId: String,
+        appName: String,
         appVersion: String,
         deviceInfo: DeviceInfo,
         onEvent: @escaping (RumEvent) -> Void
@@ -48,6 +51,7 @@ public final class PerformanceCollector {
         self.sessionId  = sessionId
         self.userId     = userId
         self.deviceId   = deviceId
+        self.appName    = appName
         self.appVersion = appVersion
         self.deviceInfo = deviceInfo
         self.onEvent    = onEvent
@@ -71,6 +75,7 @@ public final class PerformanceCollector {
             userId:     userId,
             deviceId:   deviceId,
             timestamp:  nowMs,
+            appName:    appName,
             appVersion: appVersion,
             eventType:  .performance,
             eventName:  .appStart,

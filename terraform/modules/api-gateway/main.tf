@@ -115,6 +115,21 @@ resource "aws_apigatewayv2_authorizer" "api_key" {
   name                              = "${var.project_name}-api-key-authorizer"
 }
 
+# beacon 전용 authorizer — sendBeacon은 헤더 설정이 불가해 apiKey를 쿼리스트링으로 보냄.
+# HTTP API는 캐싱 시 identity source 전부를 요구하므로 헤더/쿼리를 한 authorizer에 합칠 수 없음.
+resource "aws_apigatewayv2_authorizer" "api_key_beacon" {
+  count = var.enable_auth ? 1 : 0
+
+  api_id                            = aws_apigatewayv2_api.rum.id
+  authorizer_type                   = "REQUEST"
+  authorizer_uri                    = var.authorizer_invoke_arn
+  authorizer_payload_format_version = "2.0"
+  enable_simple_responses           = true
+  authorizer_result_ttl_in_seconds  = 300
+  identity_sources                  = ["$request.querystring.apiKey"]
+  name                              = "${var.project_name}-api-key-beacon-authorizer"
+}
+
 # NOTE: WAF WebACL cannot be associated directly with HTTP APIs (only REST APIs,
 # ALB, CloudFront). WAF association will be added when CloudFront is introduced.
 
@@ -154,7 +169,7 @@ resource "aws_apigatewayv2_route" "post_beacon" {
   target    = "integrations/${aws_apigatewayv2_integration.ingest_lambda.id}"
 
   authorization_type = var.enable_auth ? "CUSTOM" : "NONE"
-  authorizer_id      = var.enable_auth ? aws_apigatewayv2_authorizer.api_key[0].id : null
+  authorizer_id      = var.enable_auth ? aws_apigatewayv2_authorizer.api_key_beacon[0].id : null
 }
 
 resource "aws_lambda_permission" "apigw" {

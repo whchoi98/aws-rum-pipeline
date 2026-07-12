@@ -56,22 +56,17 @@ var Transport = class {
   }
   sendBeacon(events, endpoint, apiKey) {
     const blob = new Blob([JSON.stringify(events)], { type: "application/json" });
-    return navigator.sendBeacon(`${endpoint}/v1/events?apiKey=${apiKey}`, blob);
+    return navigator.sendBeacon(`${endpoint}/v1/events/beacon?apiKey=${apiKey}`, blob);
   }
 };
 function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms));
 }
 
-// src/utils/id.ts
-function generateId() {
-  if (typeof crypto !== "undefined" && crypto.randomUUID) {
-    return crypto.randomUUID();
-  }
-  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c2) => {
-    const r = Math.random() * 16 | 0;
-    return (c2 === "x" ? r : r & 3 | 8).toString(16);
-  });
+// src/utils/app-name.ts
+function sanitizeAppName(raw) {
+  const cleaned = raw.toLowerCase().replace(/[^a-z0-9-]/g, "-").slice(0, 64);
+  return cleaned.length === 0 ? "unknown" : cleaned;
 }
 
 // src/utils/context.ts
@@ -79,7 +74,7 @@ function getBrowserContext() {
   const nav = navigator;
   const conn = nav.connection;
   return {
-    url: location.pathname + location.search,
+    url: location.host + location.pathname + location.search,
     device: {
       os: getOS(navigator.userAgent),
       browser: getBrowser(navigator.userAgent)
@@ -105,6 +100,58 @@ function getBrowser(ua) {
   if (/Safari\//.test(ua)) return "Safari";
   return "unknown";
 }
+
+// src/utils/id.ts
+function generateId() {
+  if (typeof crypto !== "undefined" && crypto.randomUUID) {
+    return crypto.randomUUID();
+  }
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c2) => {
+    const r = Math.random() * 16 | 0;
+    return (c2 === "x" ? r : r & 3 | 8).toString(16);
+  });
+}
+
+// src/utils/storage.ts
+var DEVICE_KEY = "__rum_device_id";
+var SESSION_KEY = "__rum_session";
+var SESSION_TIMEOUT_MS = 30 * 60 * 1e3;
+function getOrCreateDeviceId() {
+  try {
+    const existing = localStorage.getItem(DEVICE_KEY);
+    if (existing) return existing;
+    const id = generateId();
+    localStorage.setItem(DEVICE_KEY, id);
+    return id;
+  } catch {
+    return generateId();
+  }
+}
+var SessionManager = class {
+  fallback = null;
+  current() {
+    const now = Date.now();
+    const state = this.load();
+    const next = state && now - state.last <= SESSION_TIMEOUT_MS ? { id: state.id, last: now } : { id: generateId(), last: now };
+    this.save(next);
+    return next.id;
+  }
+  load() {
+    try {
+      const raw = sessionStorage.getItem(SESSION_KEY);
+      return raw ? JSON.parse(raw) : this.fallback;
+    } catch {
+      return this.fallback;
+    }
+  }
+  save(state) {
+    this.fallback = state;
+    try {
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify(state));
+    } catch {
+    }
+  }
+};
 
 // src/collectors/error.ts
 var SDK_FILENAMES = ["rum-sdk.min.js", "rum-sdk.js", "index.mjs", "index.cjs"];
@@ -135,11 +182,12 @@ var ErrorCollector = class {
     window.addEventListener("unhandledrejection", this.onRejection);
   }
   makeEvent(name, payload) {
-    const { sessionId, deviceId, appVersion } = this.opts;
+    const { sessionId, deviceId, appName, appVersion } = this.opts;
     return {
       session_id: sessionId,
       user_id: "anonymous",
       device_id: deviceId,
+      app_name: appName,
       timestamp: Date.now(),
       platform: "web",
       app_version: appVersion,
@@ -159,32 +207,67 @@ var ErrorCollector = class {
 var NavigationCollector = class {
   opts;
   onPopState;
+  onVisibility;
+  onPageHide;
   origPushState;
   origReplaceState;
+  pageStart = Date.now();
+  currentUrl = location.href;
+  leaveSent = false;
   constructor(opts) {
     this.opts = opts;
     opts.onEvent(this.makeEvent("page_view", { url: location.href, referrer: document.referrer, duration: 0 }));
     this.origPushState = history.pushState.bind(history);
     this.origReplaceState = history.replaceState.bind(history);
     history.pushState = (...args) => {
+      this.emitLeave();
       this.origPushState(...args);
-      opts.onEvent(this.makeEvent("route_change", { url: location.href, referrer: "", duration: 0 }));
+      this.onRouteChange();
     };
     history.replaceState = (...args) => {
+      this.emitLeave();
       this.origReplaceState(...args);
-      opts.onEvent(this.makeEvent("route_change", { url: location.href, referrer: "", duration: 0 }));
+      this.onRouteChange();
     };
     this.onPopState = () => {
-      opts.onEvent(this.makeEvent("route_change", { url: location.href, referrer: "", duration: 0 }));
+      this.emitLeave();
+      this.onRouteChange();
     };
     window.addEventListener("popstate", this.onPopState);
+    this.onVisibility = () => {
+      if (document.visibilityState === "hidden") {
+        this.emitLeave();
+      } else {
+        this.leaveSent = false;
+        this.pageStart = Date.now();
+      }
+    };
+    document.addEventListener("visibilitychange", this.onVisibility);
+    this.onPageHide = () => this.emitLeave();
+    window.addEventListener("pagehide", this.onPageHide);
+  }
+  /** 현재 페이지/라우트의 체류시간을 1회 발행 */
+  emitLeave() {
+    if (this.leaveSent) return;
+    this.leaveSent = true;
+    this.opts.onEvent(this.makeEvent("page_leave", {
+      url: this.currentUrl,
+      duration_ms: Date.now() - this.pageStart
+    }));
+  }
+  onRouteChange() {
+    this.pageStart = Date.now();
+    this.currentUrl = location.href;
+    this.leaveSent = false;
+    this.opts.onEvent(this.makeEvent("route_change", { url: location.href, referrer: "", duration: 0 }));
   }
   makeEvent(name, payload) {
-    const { sessionId, deviceId, appVersion } = this.opts;
+    const { sessionId, deviceId, appName, appVersion } = this.opts;
     return {
       session_id: sessionId,
       user_id: "anonymous",
       device_id: deviceId,
+      app_name: appName,
       timestamp: Date.now(),
       platform: "web",
       app_version: appVersion,
@@ -198,6 +281,8 @@ var NavigationCollector = class {
     history.pushState = this.origPushState;
     history.replaceState = this.origReplaceState;
     window.removeEventListener("popstate", this.onPopState);
+    document.removeEventListener("visibilitychange", this.onVisibility);
+    window.removeEventListener("pagehide", this.onPageHide);
   }
 };
 
@@ -418,11 +503,12 @@ var G = function(e2, n) {
 var WebVitalsCollector = class {
   constructor(opts) {
     const emit = (name, value, rating, navigationType) => {
-      const { sessionId, deviceId, appVersion } = opts;
+      const { sessionId, deviceId, appName, appVersion } = opts;
       opts.onEvent({
         session_id: sessionId,
         user_id: "anonymous",
         device_id: deviceId,
+        app_name: appName,
         timestamp: Date.now(),
         platform: "web",
         app_version: appVersion,
@@ -436,6 +522,10 @@ var WebVitalsCollector = class {
     w((m2) => emit("cls", m2.value, m2.rating, m2.navigationType));
     j((m2) => emit("inp", m2.value, m2.rating, m2.navigationType));
   }
+  // web-vitals v4의 onLCP/onCLS/onINP는 구독 해제 함수를 반환하지 않으므로 no-op.
+  // 다른 collector와 동일한 { destroy(): void } 인터페이스를 맞추기 위해 존재.
+  destroy() {
+  }
 };
 
 // src/collectors/resource.ts
@@ -446,11 +536,12 @@ var ResourceCollector = class {
     this.observer = new PerformanceObserver((list) => {
       for (const entry of list.getEntries()) {
         if (!["xmlhttprequest", "fetch"].includes(entry.initiatorType)) continue;
-        const { sessionId, deviceId, appVersion } = opts;
+        const { sessionId, deviceId, appName, appVersion } = opts;
         opts.onEvent({
           session_id: sessionId,
           user_id: "anonymous",
           device_id: deviceId,
+          app_name: appName,
           timestamp: Date.now(),
           platform: "web",
           app_version: appVersion,
@@ -474,8 +565,13 @@ var RumSDK = class {
   static init(config) {
     if (_instance) return;
     if (Math.random() > (config.sampleRate ?? 1)) return;
-    const sessionId = generateId();
-    const deviceId = generateId();
+    const session = new SessionManager();
+    const sessionId = session.current();
+    const deviceId = getOrCreateDeviceId();
+    const appName = sanitizeAppName(config.appName);
+    if (appName !== config.appName) {
+      console.warn("[RumSDK] appName sanitized to", appName);
+    }
     const transport = new Transport({ endpoint: config.endpoint, apiKey: config.apiKey });
     const buffer = new EventBuffer({
       maxBatchSize: config.maxBatchSize ?? 10,
@@ -485,8 +581,9 @@ var RumSDK = class {
     const collectorOpts = {
       sessionId,
       deviceId,
+      appName,
       appVersion: config.appVersion,
-      onEvent: (e2) => buffer.add(e2)
+      onEvent: (e2) => buffer.add({ ...e2, session_id: session.current() })
     };
     const collectors = [
       new ErrorCollector(collectorOpts),
@@ -499,7 +596,7 @@ var RumSDK = class {
         buffer.flushSync((events) => transport.sendBeacon(events, config.endpoint, config.apiKey));
       }
     });
-    _instance = { buffer, transport, collectors, sessionId, deviceId, userId: "anonymous" };
+    _instance = { buffer, transport, collectors, session, deviceId, appName, userId: "anonymous" };
   }
   static destroy() {
     if (!_instance) return;
@@ -514,16 +611,17 @@ var RumSDK = class {
   static addCustomEvent(name, payload) {
     if (!_instance) return;
     _instance.buffer.add({
-      session_id: _instance.sessionId,
+      session_id: _instance.session.current(),
       user_id: _instance.userId,
       device_id: _instance.deviceId,
+      app_name: _instance.appName,
       timestamp: Date.now(),
       platform: "web",
       app_version: "",
       event_type: "action",
       event_name: name,
       payload,
-      context: { url: location.pathname, device: { os: "", browser: "" }, connection: { type: "", rtt: 0 } }
+      context: getBrowserContext()
     });
   }
 };
