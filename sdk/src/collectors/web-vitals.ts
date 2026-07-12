@@ -25,4 +25,8 @@ export class WebVitalsCollector {
     onCLS((m) => emit('cls', m.value, m.rating, m.navigationType));
     onINP((m) => emit('inp', m.value, m.rating, m.navigationType));
   }
+
+  // web-vitals v4의 onLCP/onCLS/onINP는 구독 해제 함수를 반환하지 않으므로 no-op.
+  // 다른 collector와 동일한 { destroy(): void } 인터페이스를 맞추기 위해 존재.
+  destroy(): void {}
 }
