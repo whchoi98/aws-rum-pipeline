@@ -55,8 +55,13 @@ C = {
 }
 
 
+# 데이터소스 UID 하드코딩 — datasource 템플릿 변수는 current 미선택 시
+# 모든 패널이 해결 불가로 실패(0 표시)하므로 unified 대시보드와 동일하게 고정.
+DS_UID = os.environ.get("DS_UID", "efhx8g5mrvuo0d")
+
+
 def ds():
-    return {"type": "grafana-athena-datasource", "uid": "${datasource}"}
+    return {"type": "grafana-athena-datasource", "uid": DS_UID}
 
 
 def tgt(sql, ref="A"):
@@ -495,8 +500,6 @@ dashboard = {
     "style": "dark",
     "timezone": "browser",
     "templating": {"list": [
-        {"name": "datasource", "type": "datasource", "pluginId": "grafana-athena-datasource",
-         "label": "Athena Data Source", "hide": 0},
         {"name": "page", "label": "페이지", "type": "custom",
          "current": {"text": "전체", "value": "all"},
          "options": [
