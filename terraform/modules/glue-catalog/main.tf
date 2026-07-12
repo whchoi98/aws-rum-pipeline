@@ -64,6 +64,10 @@ resource "aws_glue_catalog_table" "rum_events" {
   }
 
   partition_keys {
+    name = "app_name"
+    type = "string"
+  }
+  partition_keys {
     name = "platform"
     type = "string"
   }

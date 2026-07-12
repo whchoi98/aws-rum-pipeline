@@ -126,7 +126,7 @@ resource "aws_kinesis_firehose_delivery_stream" "rum_events" {
     bucket_arn          = var.s3_bucket_arn
     buffering_size      = var.buffering_size_mb
     buffering_interval  = var.buffering_interval_sec
-    prefix              = "raw/platform=!{partitionKeyFromLambda:platform}/year=!{partitionKeyFromLambda:year}/month=!{partitionKeyFromLambda:month}/day=!{partitionKeyFromLambda:day}/hour=!{partitionKeyFromLambda:hour}/"
+    prefix              = "raw/app_name=!{partitionKeyFromLambda:app_name}/platform=!{partitionKeyFromLambda:platform}/year=!{partitionKeyFromLambda:year}/month=!{partitionKeyFromLambda:month}/day=!{partitionKeyFromLambda:day}/hour=!{partitionKeyFromLambda:hour}/"
     error_output_prefix = "errors/year=!{timestamp:yyyy}/month=!{timestamp:MM}/day=!{timestamp:dd}/hour=!{timestamp:HH}/!{firehose:error-output-type}/"
 
     dynamic_partitioning_configuration {

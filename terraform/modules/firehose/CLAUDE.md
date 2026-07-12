@@ -30,7 +30,7 @@ Kinesis Data Firehose 전송 스트림과 Transform Lambda를 관리하여 JSON 
 
 ### Rules
 - 동적 파티셔닝이 활성화되어 있으므로 `buffering_size_mb`는 최소 64MB 이상이어야 함
-- S3 프리픽스에 `!{partitionKeyFromLambda:*}` 플레이스홀더 사용 — Transform Lambda가 반환하는 파티션 키와 일치해야 함
+- S3 프리픽스에 `!{partitionKeyFromLambda:*}` 플레이스홀더 사용 — Transform Lambda가 반환하는 파티션 키와 일치해야 함 (`app_name`, `platform`, `year`, `month`, `day`, `hour`)
 - 에러 출력은 `errors/` 프리픽스로 별도 저장
 - Parquet 변환은 Glue 테이블 스키마를 직접 참조하므로, 스키마 변경 시 glue-catalog 모듈과 동기화 필수
 - Transform Lambda timeout은 60초이며 Firehose Lambda 처리기 제한(5분)보다 짧아야 함
@@ -64,7 +64,7 @@ Manages the Kinesis Data Firehose delivery stream and Transform Lambda to conver
 
 ### Rules
 - Dynamic partitioning is enabled, so `buffering_size_mb` must be at least 64MB
-- S3 prefix uses `!{partitionKeyFromLambda:*}` placeholders — must match partition keys returned by Transform Lambda
+- S3 prefix uses `!{partitionKeyFromLambda:*}` placeholders — must match partition keys returned by Transform Lambda (`app_name`, `platform`, `year`, `month`, `day`, `hour`)
 - Error output is stored separately under `errors/` prefix
 - Parquet conversion directly references the Glue table schema, so schema changes must be synced with glue-catalog module
 - Transform Lambda timeout is 60s and must be shorter than the Firehose Lambda processor limit (5 min)
