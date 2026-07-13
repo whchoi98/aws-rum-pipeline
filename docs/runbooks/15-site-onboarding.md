@@ -60,6 +60,7 @@ RumSDK.init({
 | app_name | API 키 (앞 8자) | 도메인 | 발급일 | 담당 |
 |---|---|---|---|---|
 | llm-monitor | llm-moni | https://llm-monitor.whchoi.net | 2026-07-12 | whchoi |
+| nfm-dashboard | nfm-dash | https://dv4r4bnlhlpcx.cloudfront.net | 2026-07-13 | whchoi |
 
 <p align="right"><a href="#-english">🇺🇸 English ↓</a></p>
 
@@ -120,5 +121,6 @@ Mobile: iOS `RumConfig(endpoint:apiKey:appName:appVersion:)`, Android `Config(en
 | app_name | API Key (first 8 chars) | Domain | Issued | Owner |
 |---|---|---|---|---|
 | llm-monitor | llm-moni | https://llm-monitor.whchoi.net | 2026-07-12 | whchoi |
+| nfm-dashboard | nfm-dash | https://dv4r4bnlhlpcx.cloudfront.net | 2026-07-13 | whchoi |
 
 <p align="right"><a href="#-한국어">🇰🇷 한국어 ↑</a></p>

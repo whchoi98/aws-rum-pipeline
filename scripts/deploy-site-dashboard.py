@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""Deploy llm-monitor.whchoi.net 전용 RUM 대시보드 — deploy-unified-dashboard.py 스타일.
+"""사이트 전용 RUM 관리자 대시보드 배포 — deploy-unified-dashboard.py 스타일.
 
 사용법:
   export GRAFANA_URL=https://<workspace-id>.grafana-workspace.ap-northeast-2.amazonaws.com
   export TOKEN=<service-account-token>
-  python3 scripts/deploy-llm-monitor-dashboard.py
+  export RUM_APP=llm-monitor                      # app_name 파티션 값 (uid: rum-<APP>)
+  export RUM_APP_LABEL=llm-monitor.whchoi.net     # 대시보드 제목용 표시명 (기본: RUM_APP)
+  export RUM_PAGES="/models,/cost"                # 페이지 필터 옵션 (선택, 쉼표 구분 경로)
+  python3 scripts/deploy-site-dashboard.py
 """
 import json, urllib.request, os
 
@@ -12,7 +15,9 @@ GRAFANA_URL = os.environ.get("GRAFANA_URL", "https://g-c8cc9b0a52.grafana-worksp
 TOKEN = os.environ["TOKEN"]
 DB = "rum_pipeline_db"
 TBL = f"{DB}.rum_events"
-APP = "llm-monitor"
+APP = os.environ.get("RUM_APP", "llm-monitor")
+APP_LABEL = os.environ.get("RUM_APP_LABEL", APP)
+PAGES = [p.strip() for p in os.environ.get("RUM_PAGES", "").split(",") if p.strip()]
 
 # KST 기준 날짜 (Athena current_date는 UTC — 한국 시간 오전 9시 전 날짜 불일치 방지)
 KST_TODAY = "date(current_timestamp AT TIME ZONE 'Asia/Seoul')"
@@ -488,11 +493,11 @@ panels.append(p(114, "에러 발생 페이지 Top 10", "table", 12, 103, 12, 5, 
 
 # ──────────────────────────────────────────────────────────────
 dashboard = {
-    "uid": "rum-llm-monitor",
-    "title": "RUM — llm-monitor.whchoi.net (관리자 대시보드)",
-    "description": "llm-monitor.whchoi.net 실사용자 모니터링 — KPI, 트래픽, CWV, 체류시간, 에러, 리소스, 사용자, 세션",
+    "uid": f"rum-{APP}",
+    "title": f"RUM — {APP_LABEL} (관리자 대시보드)",
+    "description": f"{APP_LABEL} 실사용자 모니터링 — KPI, 트래픽, CWV, 체류시간, 에러, 리소스, 사용자, 세션",
     "schemaVersion": 39, "version": 1, "editable": True,
-    "tags": ["rum", "llm-monitor", "admin"],
+    "tags": ["rum", APP, "admin"],
     "time": {"from": "now-24h", "to": "now"},
     "refresh": "5m",
     "fiscalYearStartMonth": 0,
@@ -502,18 +507,9 @@ dashboard = {
     "templating": {"list": [
         {"name": "page", "label": "페이지", "type": "custom",
          "current": {"text": "전체", "value": "all"},
-         "options": [
-             {"text": "전체", "value": "all", "selected": True},
-             {"text": "대시보드 (/)", "value": "llm-monitor.whchoi.net/"},
-             {"text": "모델 탐색 (/models)", "value": "/models"},
-             {"text": "패리티 (/parity)", "value": "/parity"},
-             {"text": "비용 (/cost)", "value": "/cost"},
-             {"text": "신뢰성 (/reliability)", "value": "/reliability"},
-             {"text": "효율성 (/efficiency)", "value": "/efficiency"},
-             {"text": "분석 (/analysis)", "value": "/analysis"},
-             {"text": "프롬프트 (/prompts)", "value": "/prompts"},
-         ],
-         "query": "all,llm-monitor.whchoi.net/,/models,/parity,/cost,/reliability,/efficiency,/analysis,/prompts"},
+         "options": [{"text": "전체", "value": "all", "selected": True}]
+                    + [{"text": pg, "value": pg} for pg in PAGES],
+         "query": ",".join(["all"] + PAGES)},
     ]},
     "panels": panels,
     "id": None,
@@ -527,7 +523,7 @@ req = urllib.request.Request(
 try:
     resp = json.loads(urllib.request.urlopen(req).read())
     print(f"✅ 배포 완료: status={resp.get('status')}, url={resp.get('url')}")
-    print(f"   대시보드 UID: rum-llm-monitor")
+    print(f"   대시보드 UID: rum-{APP}")
     print(f"   패널 수: {len(panels)}개")
 except urllib.error.HTTPError as e:
     print(f"❌ HTTP {e.code} - {e.read().decode()[:500]}")
