@@ -18,6 +18,19 @@ data "aws_ami" "al2023_arm" {
   }
 }
 
+# --- Origin Verify (CloudFront → ALB) ---
+# SG의 CloudFront Prefix List만으로는 "아무 CloudFront 배포(타 계정 포함)"를 거친 요청도 ALB에 도달한다.
+# 그래서 CloudFront가 오리진 요청에 비밀 헤더 X-Origin-Verify를 붙이고, ALB는 값이 일치할 때만 포워딩한다.
+# 값은 Secrets Manager에서만 읽는다(코드/tfvars 금지). data source 값은 state에 남으므로 state 버킷 접근 통제가 전제.
+# 시크릿이 없으면 plan이 실패한다 — 먼저 var.origin_verify_secret_name 시크릿을 생성할 것.
+data "aws_secretsmanager_secret_version" "origin_verify" {
+  secret_id = var.origin_verify_secret_name
+}
+
+locals {
+  origin_verify_value = sensitive(data.aws_secretsmanager_secret_version.origin_verify.secret_string)
+}
+
 # --- Security Groups ---
 
 resource "aws_security_group" "alb" {
@@ -226,15 +239,43 @@ resource "aws_lb_target_group_attachment" "agent" {
   port             = 3000
 }
 
+# 2026-11-11 라이브에 수동 적용한 오리진 검증 하드닝을 코드에 반영 (apply 시 보안 회귀/서비스 중단 방지).
+# 기본 동작은 403 — 헤더가 없거나 틀린 요청(ALB 직접 접근, 다른 CloudFront 배포 경유)은 차단한다.
 resource "aws_lb_listener" "http" {
   load_balancer_arn = aws_lb.agent.arn
   port              = 80
   protocol          = "HTTP"
 
   default_action {
+    type = "fixed-response"
+
+    fixed_response {
+      content_type = "text/plain"
+      message_body = "Forbidden"
+      status_code  = "403"
+    }
+  }
+}
+
+# X-Origin-Verify 값이 일치할 때만 Agent UI 타겟 그룹으로 포워딩.
+# priority 50000은 라이브에서 수동 생성한 규칙이 점유 중이라(PriorityInUse) 100을 사용한다.
+resource "aws_lb_listener_rule" "origin_verify" {
+  listener_arn = aws_lb_listener.http.arn
+  priority     = 100
+
+  action {
     type             = "forward"
     target_group_arn = aws_lb_target_group.agent.arn
   }
+
+  condition {
+    http_header {
+      http_header_name = "X-Origin-Verify"
+      values           = [local.origin_verify_value]
+    }
+  }
+
+  tags = var.tags
 }
 
 # --- CloudFront ---
@@ -247,6 +288,12 @@ resource "aws_cloudfront_distribution" "agent" {
   origin {
     domain_name = aws_lb.agent.dns_name
     origin_id   = "alb"
+
+    # ALB 리스너 규칙(origin_verify)과 같은 시크릿 값. 빠지면 ALB가 모든 요청에 403 → 서비스 중단.
+    custom_header {
+      name  = "X-Origin-Verify"
+      value = local.origin_verify_value
+    }
 
     custom_origin_config {
       http_port                = 80
